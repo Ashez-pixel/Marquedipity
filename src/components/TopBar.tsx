@@ -85,7 +85,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <span className="bar-divider" aria-hidden="true" />
         <div className="brand-mark">
           <span className="brand-seal">M</span>
-          <span>Marquedipity</span>
+          <span className="brand-name">Marquedipity</span>
         </div>
         <input
           className="doc-title-input"

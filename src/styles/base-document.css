@@ -484,6 +484,28 @@
   page-break-inside: avoid;
 }
 
+/* Type-system harmony: keep math, numerals, footnotes & labels sans-serif inside sans documents */
+.pdf-document[data-type-system='sans'] .katex,
+.pdf-document[data-type-system='sans'] .katex .mathnormal,
+.pdf-document[data-type-system='sans'] .katex .mathit,
+.pdf-document[data-type-system='sans'] .katex .mathrm,
+.pdf-document[data-type-system='sans'] .katex .mathbf,
+.pdf-document[data-type-system='sans'] .katex .mord:not(.mathcal):not(.mathfrak):not(.mathbb):not(.amsrm) {
+  font-family: 'KaTeX_SansSerif', 'KaTeX_Main', var(--font-body), sans-serif;
+}
+
+.pdf-document[data-type-system='sans'] .katex .text {
+  font-family: var(--font-body), sans-serif;
+}
+
+.pdf-document[data-type-system='sans'] .footnote-ref,
+.pdf-document[data-type-system='sans'] .footnotes,
+.pdf-document[data-type-system='sans'] .kpi-value,
+.pdf-document[data-type-system='sans'] blockquote,
+.pdf-document[data-type-system='sans'] table {
+  font-family: var(--font-body);
+}
+
 /* Floating publication-style Mermaid figures */
 .pdf-document .mermaid-block {
   margin: 1.15em 0 1.3em;

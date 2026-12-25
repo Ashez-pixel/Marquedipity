@@ -116,7 +116,9 @@ textarea {
 }
 
 .topbar-left {
-  flex: 0 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .topbar-center {
@@ -164,7 +166,10 @@ textarea {
 }
 
 .doc-title-input {
-  width: 160px;
+  flex: 1 1 90px;
+  min-width: 56px;
+  max-width: 180px;
+  width: auto;
   height: 28px;
   padding: 0 7px;
   border: 1px solid transparent;
@@ -172,6 +177,7 @@ textarea {
   background: transparent;
   color: var(--ui-ink);
   font-weight: 500;
+  text-overflow: ellipsis;
   transition: background 0.12s, border-color 0.12s;
 }
 
@@ -595,6 +601,12 @@ textarea {
   width: 2px;
 }
 
+.seg-btn.seg-icon-btn {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+}
+
 .pane-toolbar {
   display: flex;
   align-items: center;
@@ -605,12 +617,14 @@ textarea {
   background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .toolbar-group {
   display: flex;
   align-items: center;
   gap: 3px;
+  min-width: 0;
 }
 
 .editor-textarea {
@@ -978,6 +992,31 @@ textarea {
   gap: 16px;
 }
 
+.theme-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ui-ink-secondary);
+}
+
+.theme-group-count {
+  font-size: 10.5px;
+  color: var(--ui-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .theme-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1150,8 +1189,21 @@ textarea {
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1220px) {
+  .brand-name {
+    display: none;
+  }
+  .brand-mark {
+    padding: 0 4px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .topbar {
+    gap: 6px;
+    padding: 0 8px;
+  }
   .doc-title-input {
-    width: 110px;
+    display: none;
   }
 }

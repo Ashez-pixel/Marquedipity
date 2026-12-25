@@ -1,4 +1,4 @@
-import type { PdfTheme } from './types';
+import type { FontPreset, PdfTheme, TypeSystem } from './types';
 import googleFlexCss from './styles/google-flex.css?raw';
 import academicCss from './styles/academic-paper.css?raw';
 import letterCss from './styles/letter-stationery.css?raw';
@@ -13,6 +13,7 @@ export const BUILTIN_THEMES: PdfTheme[] = [
     name: '极简灵动',
     englishName: 'Google Flex Light',
     category: '极简',
+    typeSystem: 'sans',
     summary: 'Google Sans Flex 细体与留白',
     paperBg: '#FFFFFF',
     surfaceBg: '#F7F9FC',
@@ -43,6 +44,7 @@ export const BUILTIN_THEMES: PdfTheme[] = [
     name: '学术论文',
     englishName: 'Academic Paper',
     category: '学术',
+    typeSystem: 'serif',
     summary: '衬线正文与三线表',
     paperBg: '#FFFFFF',
     surfaceBg: '#F6F8FA',
@@ -73,6 +75,7 @@ export const BUILTIN_THEMES: PdfTheme[] = [
     name: '素雅信笺',
     englishName: 'Letter Stationery',
     category: '书信',
+    typeSystem: 'serif',
     summary: '暖宣纸色与朱砂点缀',
     paperBg: '#FBF8F1',
     surfaceBg: '#F3EDE0',
@@ -103,6 +106,7 @@ export const BUILTIN_THEMES: PdfTheme[] = [
     name: '复古铅印',
     englishName: 'Vintage Press',
     category: '复古',
+    typeSystem: 'serif',
     summary: '旧印铅字与双线栏',
     paperBg: '#FAF6EE',
     surfaceBg: '#F1EADF',
@@ -133,6 +137,7 @@ export const BUILTIN_THEMES: PdfTheme[] = [
     name: '瑞士杂志',
     englishName: 'Swiss Editorial',
     category: '杂志',
+    typeSystem: 'serif',
     summary: '粗黑网格与红线杂志',
     paperBg: '#FFFFFF',
     surfaceBg: '#F4F4F5',
@@ -163,6 +168,7 @@ export const BUILTIN_THEMES: PdfTheme[] = [
     name: '咨询简报',
     englishName: 'Executive Brief',
     category: '商务',
+    typeSystem: 'sans',
     summary: '深蓝眉线与数据表',
     paperBg: '#FFFFFF',
     surfaceBg: '#F1F5F9',
@@ -193,6 +199,7 @@ export const BUILTIN_THEMES: PdfTheme[] = [
     name: '精装典籍',
     englishName: 'Classic Book',
     category: '典籍',
+    typeSystem: 'serif',
     summary: '象牙书纸与居中卷饰',
     paperBg: '#FDFBF7',
     surfaceBg: '#F5F0E6',
@@ -222,4 +229,10 @@ export const BUILTIN_THEMES: PdfTheme[] = [
 
 export function getThemeById(id: string): PdfTheme {
   return BUILTIN_THEMES.find((t) => t.id === id) || BUILTIN_THEMES[0];
+}
+
+export function resolveTypeSystem(theme: PdfTheme, fontPreset: FontPreset): TypeSystem {
+  if (fontPreset === 'google-flex' || fontPreset === 'noto-sans-vf') return 'sans';
+  if (fontPreset === 'noto-serif' || fontPreset === 'kai-song') return 'serif';
+  return theme.typeSystem;
 }

@@ -213,6 +213,7 @@ function buildStandaloneHtml(payload, options = {}) {
     customCss = '',
     title = 'Marquedipity 文档',
     themeId = 'academic-paper',
+    typeSystem: rawTypeSystem,
     paperBg = '#FFFFFF',
     headerInk = '#6B7280',
     headerRule = '#D1D5DB',
@@ -236,6 +237,16 @@ function buildStandaloneHtml(payload, options = {}) {
   const showTitleHeader = pageSettings.showTitleHeader !== false;
 
   const fontPreset = typeof pageSettings.fontPreset === 'string' ? pageSettings.fontPreset : 'theme';
+  const typeSystem =
+    rawTypeSystem === 'sans' || rawTypeSystem === 'serif'
+      ? rawTypeSystem
+      : fontPreset === 'google-flex' || fontPreset === 'noto-sans-vf'
+        ? 'sans'
+        : fontPreset === 'noto-serif' || fontPreset === 'kai-song'
+          ? 'serif'
+          : themeId === 'google-flex' || themeId === 'executive-brief'
+            ? 'sans'
+            : 'serif';
   const headingWeight = Number.isFinite(Number(pageSettings.headingWeight)) && pageSettings.headingWeight !== null
     ? Math.min(900, Math.max(100, Math.round(Number(pageSettings.headingWeight))))
     : null;
@@ -254,6 +265,7 @@ function buildStandaloneHtml(payload, options = {}) {
 
   const dataAttrs = [
     `data-theme="${escapeHtml(themeId)}"`,
+    `data-type-system="${escapeHtml(typeSystem)}"`,
     `data-layout="${isMobile ? 'mobile' : 'desktop'}"`,
     `data-print="true"`,
     `data-font-preset="${escapeHtml(fontPreset)}"`,

@@ -3,6 +3,7 @@ export type PaperSize = 'A4' | 'B5' | 'Letter';
 export type MarginPreset = 'compact' | 'normal' | 'generous';
 export type LayoutMode = 'desktop' | 'mobile-paged' | 'mobile-long';
 export type FontPreset = 'theme' | 'google-flex' | 'noto-sans-vf' | 'noto-serif' | 'kai-song';
+export type TypeSystem = 'sans' | 'serif';
 
 export interface PageSettings {
   layoutMode: LayoutMode;
@@ -45,6 +46,7 @@ export interface PdfTheme {
   name: string;
   englishName: string;
   category: '极简' | '学术' | '书信' | '复古' | '杂志' | '商务' | '典籍' | '自定义';
+  typeSystem: TypeSystem;
   summary: string;
   paperBg: string;
   surfaceBg: string;

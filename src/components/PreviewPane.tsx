@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Columns2, Eye, PenLine } from 'lucide-react';
+import { Columns2, Eye, Minus, PenLine, Plus } from 'lucide-react';
+import { resolveTypeSystem } from '../themes';
 import type { FooterStyle, PageSettings, PdfTheme } from '../themes/types';
 import { renderMermaidInContainer } from '../engine/mermaidRenderer';
 
@@ -125,6 +126,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
     };
   }, [html, theme, settings.inkSaver, settings.layoutMode, settings.fontScale, articleRef]);
 
+  const typeSystem = resolveTypeSystem(theme, settings.fontPreset);
   const scale = zoom === 'fit' ? Math.min(1, containerWidth / baseWidth) : zoom;
   const resolvedPaperBg = settings.inkSaver ? '#FFFFFF' : theme.paperBg;
   const paddingCss = isMobile ? '11mm 9mm 12mm 9mm' : MARGIN_PAD[settings.marginPreset];
@@ -198,16 +200,37 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
 
         <div className="toolbar-group">
           <div className="segmented" role="group" aria-label="预览缩放">
-            {([0.75, 0.9, 1, 'fit'] as const).map((z) => (
-              <button
-                key={String(z)}
-                type="button"
-                className={`seg-btn${zoom === z ? ' is-active' : ''}`}
-                onClick={() => setZoom(z)}
-              >
-                {z === 'fit' ? '适合' : `${Math.round(z * 100)}%`}
-              </button>
-            ))}
+            <button
+              type="button"
+              className="seg-btn seg-icon-btn"
+              aria-label="缩小预览"
+              onClick={() => {
+                const base = zoom === 'fit' ? scale : zoom;
+                setZoom(Math.max(0.5, Math.round((base - 0.1) * 10) / 10));
+              }}
+            >
+              <Minus size={12} />
+            </button>
+            <button
+              type="button"
+              className="seg-btn"
+              style={{ minWidth: 44, justifyContent: 'center' }}
+              title="点击切换适合宽度或 100%"
+              onClick={() => setZoom((z) => (z === 'fit' ? 1 : 'fit'))}
+            >
+              {zoom === 'fit' ? '适合' : `${Math.round(zoom * 100)}%`}
+            </button>
+            <button
+              type="button"
+              className="seg-btn seg-icon-btn"
+              aria-label="放大预览"
+              onClick={() => {
+                const base = zoom === 'fit' ? scale : zoom;
+                setZoom(Math.min(1.4, Math.round((base + 0.1) * 10) / 10));
+              }}
+            >
+              <Plus size={12} />
+            </button>
           </div>
         </div>
       </div>
@@ -258,6 +281,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
                   ref={articleRef}
                   className="pdf-document"
                   data-theme={theme.id}
+                  data-type-system={typeSystem}
                   data-layout={isMobile ? 'mobile' : 'desktop'}
                   data-font-preset={settings.fontPreset}
                   data-custom-heading-weight={settings.headingWeight !== null ? 'true' : 'false'}

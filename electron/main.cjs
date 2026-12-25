@@ -129,6 +129,7 @@ function buildStandaloneHtml(payload, options = {}) {
     customCss = '',
     title = 'Marquedipity 文档',
     themeId = 'google-flex',
+    typeSystem: rawTypeSystem,
     paperBg = '#FFFFFF',
     headerInk = '#6B7280',
     headerRule = '#D1D5DB',
@@ -152,6 +153,16 @@ function buildStandaloneHtml(payload, options = {}) {
   const showTitleHeader = pageSettings.showTitleHeader !== false;
 
   const fontPreset = typeof pageSettings.fontPreset === 'string' ? pageSettings.fontPreset : 'theme';
+  const typeSystem =
+    rawTypeSystem === 'sans' || rawTypeSystem === 'serif'
+      ? rawTypeSystem
+      : fontPreset === 'google-flex' || fontPreset === 'noto-sans-vf'
+        ? 'sans'
+        : fontPreset === 'noto-serif' || fontPreset === 'kai-song'
+          ? 'serif'
+          : themeId === 'google-flex' || themeId === 'executive-brief'
+            ? 'sans'
+            : 'serif';
   const headingWeight =
     Number.isFinite(Number(pageSettings.headingWeight)) && pageSettings.headingWeight !== null
       ? Math.min(900, Math.max(100, Math.round(Number(pageSettings.headingWeight))))
@@ -174,6 +185,7 @@ function buildStandaloneHtml(payload, options = {}) {
 
   const dataAttrs = [
     `data-theme="${escapeHtml(themeId)}"`,
+    `data-type-system="${escapeHtml(typeSystem)}"`,
     `data-layout="${isMobile ? 'mobile' : 'desktop'}"`,
     `data-print="true"`,
     `data-font-preset="${escapeHtml(fontPreset)}"`,
@@ -758,6 +770,26 @@ function createMainWindow() {
       nodeIntegration: false,
       sandbox: true,
     },
+  });
+
+  mainWindow.webContents.setZoomFactor(1);
+  mainWindow.webContents.setZoomLevel(0);
+  mainWindow.webContents.setVisualZoomLevelLimits(1, 1).catch(() => {});
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.setZoomLevel(0);
+    mainWindow.webContents.setZoomFactor(1);
+  });
+
+  // Prevent accidental Ctrl+wheel / Ctrl+plus zoom from breaking the studio chrome
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && (input.control || input.meta)) {
+      if (input.key === '0' || input.key === '=' || input.key === '+' || input.key === '-') {
+        event.preventDefault();
+        mainWindow.webContents.setZoomLevel(0);
+        mainWindow.webContents.setZoomFactor(1);
+      }
+    }
   });
 
   mainWindow.loadURL(`${APP_ORIGIN}/`);
