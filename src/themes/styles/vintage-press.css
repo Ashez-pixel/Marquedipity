@@ -1,0 +1,189 @@
+/* Theme: vintage-press (复古铅印 / Old Printed Book & Archival Dossier) */
+
+.pdf-document[data-theme='vintage-press'] {
+  --bg-paper: #faf6ee;
+  --bg-surface: #f1eadf;
+  --bg-code: #ede5d6;
+  --ink-primary: #221f1a;
+  --ink-secondary: #4e483e;
+  --ink-muted: #726a5e;
+  --accent-primary: #7a2e1d;
+  --accent-secondary: #3a4a3e;
+  --accent-soft: rgba(122, 46, 29, 0.08);
+  --rule-color: #c8bfa8;
+  --rule-strong: #221f1a;
+
+  --font-display: 'Palatino Linotype', 'Book Antiqua', 'Georgia', 'STZhongsong', 'Noto Serif SC', serif;
+  --font-body: 'Palatino Linotype', 'Georgia', 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  --font-ui: 'Cascadia Mono', 'Consolas', 'Noto Serif SC', monospace;
+  --font-mono: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  --font-size-base: 10.2pt;
+  --line-height-base: 1.72;
+  --paragraph-spacing: 0.72em;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+
+  --callout-note: #3a4a3e;
+  --callout-note-bg: #f1ece2;
+  --callout-tip: #2d4c3b;
+  --callout-tip-bg: #edf0ea;
+  --callout-important: #7a2e1d;
+  --callout-important-bg: #f5ebe4;
+  --callout-warning: #805212;
+  --callout-warning-bg: #f6eedd;
+  --callout-caution: #6e1e16;
+  --callout-caution-bg: #f4e6e2;
+  --callout-neutral: #4e483e;
+  --callout-neutral-bg: #f1eadf;
+
+  counter-reset: vp-sec;
+}
+
+.pdf-document[data-theme='vintage-press'] h1 {
+  font-size: 20pt;
+  font-weight: 700;
+  color: #1f1c17;
+  padding: 10pt 0;
+  margin-bottom: 1em;
+  border-top: 2pt solid #221f1a;
+  border-bottom: 0.75pt solid #221f1a;
+  box-shadow: 0 3pt 0 -1pt var(--bg-paper), 0 4pt 0 -1pt #221f1a;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.pdf-document[data-theme='vintage-press'] h2 {
+  font-size: 12.6pt;
+  font-weight: 700;
+  color: #221f1a;
+  letter-spacing: 0.05em;
+  margin-top: 1.45em;
+  padding-bottom: 3pt;
+  border-bottom: 0.75pt solid #8a8172;
+  counter-increment: vp-sec;
+}
+
+.pdf-document[data-theme='vintage-press'] h2::before {
+  content: 'SEC. ' counter(vp-sec, decimal-leading-zero);
+  display: inline-block;
+  margin-right: 7pt;
+  padding: 1pt 4.5pt;
+  background: #221f1a;
+  color: #faf6ee;
+  font-family: var(--font-mono);
+  font-size: 7.4pt;
+  letter-spacing: 0.08em;
+  vertical-align: 1.5pt;
+}
+
+.pdf-document[data-theme='vintage-press'] h3 {
+  font-size: 10.9pt;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--accent-primary);
+}
+
+.pdf-document[data-theme='vintage-press'][data-drop-cap='true'] h1 + p::first-letter {
+  float: left;
+  font-size: 2.6em;
+  line-height: 0.92;
+  font-weight: 700;
+  padding: 3pt 7pt;
+  margin: 2pt 7pt 2pt 0;
+  background: #221f1a;
+  color: #faf6ee;
+}
+
+.pdf-document[data-theme='vintage-press'] blockquote {
+  margin: 0.9em 0;
+  padding: 8pt 12pt;
+  border-left: 3pt double #221f1a;
+  background: #f2ece0;
+  color: var(--ink-secondary);
+}
+
+.pdf-document[data-theme='vintage-press'] blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+/* Double-framed press note boxes (print-safe via inset box-shadow instead of negative outline) */
+.pdf-document[data-theme='vintage-press'] .callout {
+  padding: 0;
+  border: 1pt solid #221f1a;
+  border-radius: 0;
+  background: #f4eee2;
+  box-shadow: inset 0 0 0 2pt #faf6ee, inset 0 0 0 2.6pt #221f1a;
+}
+
+.pdf-document[data-theme='vintage-press'] .callout-title {
+  background: #221f1a;
+  color: #faf6ee;
+  font-family: var(--font-mono);
+  font-size: 7.6pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3.5pt 9pt;
+  margin: 0;
+}
+
+.pdf-document[data-theme='vintage-press'] .callout-body {
+  padding: 8pt 11pt;
+}
+
+/* Classic ledger tables */
+.pdf-document[data-theme='vintage-press'] table {
+  border: 1pt solid #221f1a;
+}
+
+.pdf-document[data-theme='vintage-press'] thead th {
+  background: #e9e0cf;
+  border-bottom: 1pt solid #221f1a;
+  border-right: 0.5pt solid #a79e8d;
+  font-family: var(--font-mono);
+  font-size: 8.2pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pdf-document[data-theme='vintage-press'] thead th:last-child,
+.pdf-document[data-theme='vintage-press'] tbody td:last-child {
+  border-right: none;
+}
+
+.pdf-document[data-theme='vintage-press'] tbody td {
+  border-bottom: 0.5pt solid #b8ae9b;
+  border-right: 0.5pt solid #c8bfa8;
+}
+
+/* Typewriter dossier code blocks */
+.pdf-document[data-theme='vintage-press'] .code-block-wrap {
+  border: 0.8pt dashed #6e6559;
+  border-radius: 0;
+  background: #ede5d6;
+}
+
+.pdf-document[data-theme='vintage-press'] .code-block-header {
+  background: #e4dac7;
+  border-bottom: 0.6pt dashed #6e6559;
+}
+
+.pdf-document[data-theme='vintage-press'] .kpi-card,
+.pdf-document[data-theme='vintage-press'] .gadget-card,
+.pdf-document[data-theme='vintage-press'] .gadget-col,
+.pdf-document[data-theme='vintage-press'] .mermaid-block {
+  border-radius: 0;
+  border-color: #8c8270;
+  background: #f2ece0;
+}
+
+.pdf-document[data-theme='vintage-press'] .kpi-card {
+  border-top: 2.5pt solid var(--accent-primary);
+}
+
+.pdf-document[data-theme='vintage-press'] hr {
+  border: none;
+  border-top: 1.2pt solid #221f1a;
+  border-bottom: 0.5pt solid #221f1a;
+  height: 2.4pt;
+  margin: 1.4em 0;
+}

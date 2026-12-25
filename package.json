@@ -1,0 +1,54 @@
+{
+  "name": "marquedipity",
+  "version": "1.0.0",
+  "description": "Paste AI Markdown into publication-grade desktop & mobile PDFs with curated themes and stepless variable fonts.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ashez-pixel/Marquedipity.git"
+  },
+  "homepage": "https://github.com/Ashez-pixel/Marquedipity#readme",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c cyan,green \"vite --port 5178\" \"node server/index.mjs\"",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs",
+    "electron:dev": "electron .",
+    "build:win": "npm run build && electron-builder --win --config electron-builder.yml",
+    "build:win:dir": "npm run build && electron-builder --win --dir --config electron-builder.yml",
+    "build:mac": "npm run build && electron-builder --mac --config electron-builder.yml"
+  },
+  "dependencies": {
+    "@joplin/turndown-plugin-gfm": "^1.0.59",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.16.21",
+    "lucide-react": "^0.475.0",
+    "markdown-it": "^14.1.0",
+    "markdown-it-container": "^4.0.0",
+    "markdown-it-deflist": "^3.0.0",
+    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-mark": "^4.0.0",
+    "markdown-it-sub": "^2.0.0",
+    "markdown-it-sup": "^2.0.0",
+    "markdown-it-task-lists": "^2.1.1",
+    "mermaid": "^11.4.1",
+    "puppeteer-core": "^24.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "turndown": "^7.2.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/turndown": "^5.0.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

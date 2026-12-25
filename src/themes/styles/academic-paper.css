@@ -1,0 +1,158 @@
+/* Theme: academic-paper (学术论文 / LaTeX · Nature · IEEE inspired) */
+
+.pdf-document[data-theme='academic-paper'] {
+  --bg-paper: #ffffff;
+  --bg-surface: #f6f8fa;
+  --bg-code: #f4f6f8;
+  --ink-primary: #181a1f;
+  --ink-secondary: #434956;
+  --ink-muted: #647082;
+  --accent-primary: #1b365d;
+  --accent-secondary: #8c1d40;
+  --accent-soft: #eef3f8;
+  --rule-color: #d0d7de;
+  --rule-strong: #181a1f;
+
+  --font-display: 'Cambria', 'Georgia', 'Times New Roman', 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  --font-body: 'Cambria', 'Georgia', 'Times New Roman', 'Noto Serif SC', 'SimSun', 'NSimSun', serif;
+  --font-ui: 'Noto Sans SC', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Cascadia Code', 'Cascadia Mono', 'Consolas', 'Microsoft YaHei', monospace;
+  --font-size-base: 10pt;
+  --line-height-base: 1.66;
+  --paragraph-spacing: 0.68em;
+
+  --callout-note: #1b365d;
+  --callout-note-bg: #f3f6fa;
+  --callout-important: #8c1d40;
+  --callout-important-bg: #fbf3f5;
+  --callout-neutral: #334155;
+  --callout-neutral-bg: #f6f8fa;
+
+  text-align: justify;
+  text-justify: inter-ideograph;
+  counter-reset: acad-h2;
+}
+
+.pdf-document[data-theme='academic-paper'] h1 {
+  font-size: 19pt;
+  font-weight: 700;
+  text-align: center;
+  color: #111318;
+  padding-bottom: 8pt;
+  margin-bottom: 0.9em;
+  border-bottom: 1.4pt solid var(--accent-primary);
+  letter-spacing: 0.01em;
+}
+
+.pdf-document[data-theme='academic-paper'] h2 {
+  font-size: 12.6pt;
+  font-weight: 700;
+  color: var(--accent-primary);
+  border-bottom: 0.5pt solid var(--rule-color);
+  padding-bottom: 2.5pt;
+  margin-top: 1.35em;
+  counter-increment: acad-h2;
+  counter-reset: acad-h3;
+}
+
+.pdf-document[data-theme='academic-paper'][data-numbered-headings='true'] h2::before {
+  content: counter(acad-h2) '. ';
+  color: var(--accent-primary);
+}
+
+.pdf-document[data-theme='academic-paper'] h3 {
+  font-size: 10.9pt;
+  font-weight: 700;
+  color: #1e2430;
+  margin-top: 1.05em;
+  counter-increment: acad-h3;
+}
+
+.pdf-document[data-theme='academic-paper'][data-numbered-headings='true'] h3::before {
+  content: counter(acad-h2) '.' counter(acad-h3) ' ';
+  color: var(--accent-secondary);
+}
+
+.pdf-document[data-theme='academic-paper'] h4 {
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--accent-primary);
+  font-style: italic;
+}
+
+.pdf-document[data-theme='academic-paper'][data-drop-cap='true'] h1 + p::first-letter {
+  float: left;
+  font-size: 2.75em;
+  line-height: 0.85;
+  font-weight: 700;
+  padding: 2pt 5pt 0 0;
+  color: var(--accent-primary);
+}
+
+.pdf-document[data-theme='academic-paper'] blockquote {
+  margin: 0.85em 0;
+  padding: 7pt 12pt;
+  border-left: 2.2pt solid var(--accent-primary);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 9.5pt;
+}
+
+.pdf-document[data-theme='academic-paper'] blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+/* Booktabs three-line tables */
+.pdf-document[data-theme='academic-paper'] table {
+  border-top: 1.5pt solid #181a1f;
+  border-bottom: 1.5pt solid #181a1f;
+}
+
+.pdf-document[data-theme='academic-paper'] thead th {
+  background: transparent;
+  border-bottom: 0.75pt solid #181a1f;
+  color: #181a1f;
+  font-weight: 700;
+  padding: 5pt 7pt;
+}
+
+.pdf-document[data-theme='academic-paper'] tbody td {
+  border: none;
+  border-bottom: 0.35pt solid #e5e9ee;
+  padding: 4.5pt 7pt;
+}
+
+.pdf-document[data-theme='academic-paper'] tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pdf-document[data-theme='academic-paper'] .code-block-wrap {
+  border-left: 2.4pt solid var(--accent-primary);
+  border-radius: 2px;
+}
+
+.pdf-document[data-theme='academic-paper'] .callout {
+  border: 0.6pt solid #cbd5e1;
+  border-left: 2.6pt solid var(--callout-color);
+  border-radius: 2px;
+  text-align: left;
+}
+
+.pdf-document[data-theme='academic-paper'] .callout-title {
+  text-transform: uppercase;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+.pdf-document[data-theme='academic-paper'] .callout-theorem {
+  border-color: #cbd5e1;
+  border-left-color: #8c1d40;
+  background: #fbf8f9;
+}
+
+.pdf-document[data-theme='academic-paper'] hr {
+  border: none;
+  border-top: 0.6pt solid #94a3b8;
+  width: 34%;
+  margin: 1.5em auto;
+}

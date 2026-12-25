@@ -1,0 +1,145 @@
+/* Theme: classic-book (精装典籍 / Bilingual Hardcover Monograph) */
+
+.pdf-document[data-theme='classic-book'] {
+  --bg-paper: #fdfbf7;
+  --bg-surface: #f5f0e6;
+  --bg-code: #f2ece0;
+  --ink-primary: #1f1d1a;
+  --ink-secondary: #4a453e;
+  --ink-muted: #786f63;
+  --accent-primary: #6b2d26;
+  --accent-secondary: #8a6d3b;
+  --accent-soft: rgba(107, 45, 38, 0.06);
+  --rule-color: #dfd7c8;
+  --rule-strong: #6b2d26;
+
+  --font-display: 'Garamond', 'Georgia', 'STZhongsong', 'Noto Serif SC', serif;
+  --font-body: 'Georgia', 'Garamond', 'Noto Serif SC', 'STSong', 'SimSun', serif;
+  --font-ui: 'Noto Serif SC', 'STZhongsong', 'Georgia', serif;
+  --font-mono: 'Cascadia Mono', 'Consolas', monospace;
+  --font-size-base: 10.6pt;
+  --line-height-base: 1.78;
+  --paragraph-spacing: 0.72em;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+
+  --callout-note: #6b2d26;
+  --callout-note-bg: #f6f1ea;
+  --callout-tip: #445a4a;
+  --callout-tip-bg: #f1f2ec;
+  --callout-important: #8a6d3b;
+  --callout-important-bg: #f7f3e8;
+  --callout-warning: #8f5c1e;
+  --callout-warning-bg: #f7f0e2;
+  --callout-caution: #7a2323;
+  --callout-caution-bg: #f5eae8;
+  --callout-neutral: #4a453e;
+  --callout-neutral-bg: #f5f0e6;
+
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+.pdf-document[data-theme='classic-book'] h1 {
+  font-family: var(--font-display);
+  font-size: 21pt;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-primary);
+  letter-spacing: 0.05em;
+  margin-top: 0.4em;
+  margin-bottom: 0.9em;
+  padding-bottom: 8pt;
+}
+
+.pdf-document[data-theme='classic-book'] h1::after {
+  content: '❧';
+  display: block;
+  margin-top: 7pt;
+  font-size: 13pt;
+  color: var(--accent-primary);
+  font-weight: 400;
+}
+
+.pdf-document[data-theme='classic-book'] h2 {
+  font-family: var(--font-display);
+  font-size: 13.6pt;
+  font-weight: 600;
+  text-align: center;
+  color: var(--accent-primary);
+  letter-spacing: 0.04em;
+  margin-top: 1.6em;
+  margin-bottom: 0.7em;
+}
+
+.pdf-document[data-theme='classic-book'] h3 {
+  font-family: var(--font-display);
+  font-size: 11.2pt;
+  font-weight: 600;
+  color: var(--ink-primary);
+  font-style: italic;
+}
+
+.pdf-document[data-theme='classic-book'][data-drop-cap='true'] h1 + p::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 3.1em;
+  line-height: 0.84;
+  color: var(--accent-primary);
+  padding: 2pt 6pt 0 0;
+  font-weight: 600;
+}
+
+.pdf-document[data-theme='classic-book'] blockquote {
+  margin: 1em 1.8em;
+  padding: 6pt 12pt;
+  border-left: 1.5pt solid var(--accent-secondary);
+  color: var(--ink-secondary);
+  font-style: italic;
+}
+
+.pdf-document[data-theme='classic-book'] blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+.pdf-document[data-theme='classic-book'] .callout {
+  border: none;
+  border-top: 0.75pt solid var(--accent-secondary);
+  border-bottom: 0.75pt solid var(--accent-secondary);
+  border-radius: 0;
+  background: #f6f2ea;
+  text-align: left;
+}
+
+.pdf-document[data-theme='classic-book'] table {
+  border-top: 1.2pt solid var(--accent-primary);
+  border-bottom: 1.2pt solid var(--accent-primary);
+}
+
+.pdf-document[data-theme='classic-book'] thead th {
+  background: transparent;
+  border-bottom: 0.6pt solid var(--accent-secondary);
+  color: var(--accent-primary);
+}
+
+.pdf-document[data-theme='classic-book'] tbody td {
+  border-bottom: 0.4pt solid var(--rule-color);
+}
+
+.pdf-document[data-theme='classic-book'] .code-block-wrap {
+  border-color: var(--rule-color);
+  border-left: 2pt solid var(--accent-secondary);
+}
+
+.pdf-document[data-theme='classic-book'] hr {
+  border: none;
+  text-align: center;
+  margin: 1.6em 0;
+}
+
+.pdf-document[data-theme='classic-book'] hr::after {
+  content: '✦   ✦   ✦';
+  color: var(--accent-secondary);
+  font-size: 8.5pt;
+  letter-spacing: 0.2em;
+}
