@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Columns2, Eye, Minus, PenLine, Plus } from 'lucide-react';
 import { resolveTypeSystem } from '../themes';
+import { resolveDocumentColors } from '../themes/colorPresets';
 import type { FooterStyle, PageSettings, PdfTheme } from '../themes/types';
 import { renderMermaidInContainer } from '../engine/mermaidRenderer';
 
@@ -73,6 +74,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
 
   const isMobile = settings.layoutMode !== 'desktop';
   const isMobileLong = settings.layoutMode === 'mobile-long';
+  const resolvedColors = resolveDocumentColors(theme, settings);
   const baseWidth = isMobile ? 397 : PAPER_PX_WIDTH[settings.paperSize];
   const singlePageHeight = isMobile ? MOBILE_PAGE_HEIGHT_PX : PAPER_PX_HEIGHT[settings.paperSize];
 
@@ -105,7 +107,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
 
     let cancelled = false;
     (async () => {
-      await renderMermaidInContainer(article, theme, settings.inkSaver);
+      await renderMermaidInContainer(article, theme, resolvedColors);
       if (cancelled) return;
       article.querySelectorAll<HTMLElement>('.katex-display').forEach((wrap) => {
         const k = wrap.querySelector<HTMLElement>('.katex');
@@ -124,11 +126,20 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [html, theme, settings.inkSaver, settings.layoutMode, settings.fontScale, articleRef]);
+  }, [
+    html,
+    theme,
+    settings.inkSaver,
+    settings.pageBgColor,
+    settings.textColor,
+    settings.layoutMode,
+    settings.fontScale,
+    articleRef,
+  ]);
 
   const typeSystem = resolveTypeSystem(theme, settings.fontPreset);
   const scale = zoom === 'fit' ? Math.min(1, containerWidth / baseWidth) : zoom;
-  const resolvedPaperBg = settings.inkSaver ? '#FFFFFF' : theme.paperBg;
+  const resolvedPaperBg = resolvedColors.paperBg;
   const paddingCss = isMobile ? '11mm 9mm 12mm 9mm' : MARGIN_PAD[settings.marginPreset];
 
   const pageCount = isMobileLong ? 1 : Math.max(1, Math.ceil((sheetHeight - 16) / singlePageHeight));
@@ -156,6 +167,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
     ...(settings.bodyWeight !== null
       ? { '--body-weight': settings.bodyWeight, '--strong-weight': strongWeight }
       : {}),
+    ...resolvedColors.cssVars,
     fontSize: `${settings.fontScale}em`,
     backgroundColor: 'transparent',
   } as React.CSSProperties;
@@ -265,8 +277,8 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
                 <div
                   className="preview-running-header"
                   style={{
-                    color: theme.inkMuted,
-                    borderBottomColor: theme.ruleColor,
+                    color: resolvedColors.inkMuted,
+                    borderBottomColor: resolvedColors.ruleColor,
                     fontFamily: theme.headerFont,
                     paddingLeft: isMobile ? '9mm' : undefined,
                     paddingRight: isMobile ? '9mm' : undefined,
@@ -282,6 +294,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
                   className="pdf-document"
                   data-theme={theme.id}
                   data-type-system={typeSystem}
+                  data-paper-tone={resolvedColors.paperTone}
                   data-layout={isMobile ? 'mobile' : 'desktop'}
                   data-font-preset={settings.fontPreset}
                   data-custom-heading-weight={settings.headingWeight !== null ? 'true' : 'false'}
@@ -308,7 +321,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
                   {settings.showHeaderFooter && (
                     <span
                       className="preview-guide-footer"
-                      style={{ color: theme.inkMuted, fontFamily: theme.headerFont }}
+                      style={{ color: resolvedColors.inkMuted, fontFamily: theme.headerFont }}
                     >
                       {formatPreviewFooter(idx + 1, pageCount, settings.footerStyle)}
                     </span>
@@ -322,7 +335,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
               {settings.showHeaderFooter && !isMobileLong && (
                 <div
                   className="preview-running-footer"
-                  style={{ color: theme.inkMuted, fontFamily: theme.headerFont }}
+                  style={{ color: resolvedColors.inkMuted, fontFamily: theme.headerFont }}
                   aria-hidden="true"
                 >
                   {formatPreviewFooter(pageCount, pageCount, settings.footerStyle)}

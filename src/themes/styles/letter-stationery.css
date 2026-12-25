@@ -109,7 +109,7 @@
   margin: 0.9em 0.5em;
   padding: 6pt 13pt;
   border-left: 1.6pt solid var(--accent-primary);
-  background: rgba(243, 237, 224, 0.55);
+  background: var(--bg-surface);
   color: var(--ink-secondary);
 }
 
@@ -128,7 +128,7 @@
 }
 
 .pdf-document[data-theme='letter-stationery'] thead th {
-  background: #f1e9da;
+  background: var(--bg-surface);
   border-bottom: 1pt solid var(--accent-secondary);
   color: var(--ink-primary);
 }
@@ -159,6 +159,6 @@
 }
 
 .pdf-document[data-theme='letter-stationery'] .gadget-card {
-  background: #f5efe2;
+  background: var(--bg-surface);
   border-color: var(--rule-color);
 }

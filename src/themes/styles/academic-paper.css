@@ -37,7 +37,7 @@
   font-size: 19pt;
   font-weight: 700;
   text-align: center;
-  color: #111318;
+  color: var(--ink-primary);
   padding-bottom: 8pt;
   margin-bottom: 0.9em;
   border-bottom: 1.4pt solid var(--accent-primary);
@@ -63,7 +63,7 @@
 .pdf-document[data-theme='academic-paper'] h3 {
   font-size: 10.9pt;
   font-weight: 700;
-  color: #1e2430;
+  color: var(--ink-primary);
   margin-top: 1.05em;
   counter-increment: acad-h3;
 }
@@ -104,21 +104,21 @@
 
 /* Booktabs three-line tables */
 .pdf-document[data-theme='academic-paper'] table {
-  border-top: 1.5pt solid #181a1f;
-  border-bottom: 1.5pt solid #181a1f;
+  border-top: 1.5pt solid var(--rule-strong);
+  border-bottom: 1.5pt solid var(--rule-strong);
 }
 
 .pdf-document[data-theme='academic-paper'] thead th {
   background: transparent;
-  border-bottom: 0.75pt solid #181a1f;
-  color: #181a1f;
+  border-bottom: 0.75pt solid var(--rule-strong);
+  color: var(--ink-primary);
   font-weight: 700;
   padding: 5pt 7pt;
 }
 
 .pdf-document[data-theme='academic-paper'] tbody td {
   border: none;
-  border-bottom: 0.35pt solid #e5e9ee;
+  border-bottom: 0.35pt solid var(--rule-color);
   padding: 4.5pt 7pt;
 }
 
@@ -136,7 +136,7 @@
   border-left: 1.8pt solid var(--callout-color);
   border-radius: 0;
   text-align: left;
-  background: #f7f8fa;
+  background: var(--bg-surface);
 }
 
 .pdf-document[data-theme='academic-paper'] .callout-title {
@@ -146,14 +146,14 @@
 }
 
 .pdf-document[data-theme='academic-paper'] .callout-theorem {
-  border-color: #cbd5e1;
-  border-left-color: #8c1d40;
-  background: #fbf8f9;
+  border-color: var(--rule-color);
+  border-left-color: var(--accent-secondary);
+  background: var(--callout-important-bg);
 }
 
 .pdf-document[data-theme='academic-paper'] hr {
   border: none;
-  border-top: 0.6pt solid #94a3b8;
+  border-top: 0.6pt solid var(--ink-muted);
   width: 34%;
   margin: 1.5em auto;
 }

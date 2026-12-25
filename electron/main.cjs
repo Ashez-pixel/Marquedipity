@@ -130,6 +130,8 @@ function buildStandaloneHtml(payload, options = {}) {
     title = 'Marquedipity 文档',
     themeId = 'google-flex',
     typeSystem: rawTypeSystem,
+    paperTone: rawPaperTone,
+    colorVars = {},
     paperBg = '#FFFFFF',
     headerInk = '#6B7280',
     headerRule = '#D1D5DB',
@@ -174,11 +176,25 @@ function buildStandaloneHtml(payload, options = {}) {
   const fontRound = Math.min(100, Math.max(0, Math.round(Number(pageSettings.fontRound) || 0)));
   const strongWeight = bodyWeight !== null ? Math.min(900, bodyWeight + 220) : 600;
 
+  const paperTone = rawPaperTone === 'dark' ? 'dark' : 'light';
+  const safeColorVars =
+    colorVars && typeof colorVars === 'object'
+      ? Object.entries(colorVars)
+          .filter(
+            ([k, v]) =>
+              /^--[a-z-]+$/.test(k) &&
+              typeof v === 'string' &&
+              !/[;{}"<>]/.test(v),
+          )
+          .map(([k, v]) => `${k}: ${v}`)
+      : [];
+
   const inlineVars = [
     `--font-round: ${fontRound}`,
     headingWeight !== null ? `--heading-weight: ${headingWeight}` : '',
     bodyWeight !== null ? `--body-weight: ${bodyWeight}` : '',
     bodyWeight !== null ? `--strong-weight: ${strongWeight}` : '',
+    ...safeColorVars,
   ]
     .filter(Boolean)
     .join('; ');
@@ -186,6 +202,7 @@ function buildStandaloneHtml(payload, options = {}) {
   const dataAttrs = [
     `data-theme="${escapeHtml(themeId)}"`,
     `data-type-system="${escapeHtml(typeSystem)}"`,
+    `data-paper-tone="${paperTone}"`,
     `data-layout="${isMobile ? 'mobile' : 'desktop'}"`,
     `data-print="true"`,
     `data-font-preset="${escapeHtml(fontPreset)}"`,

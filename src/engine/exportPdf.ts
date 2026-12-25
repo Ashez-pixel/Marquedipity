@@ -1,5 +1,6 @@
 import baseDocumentCss from '../styles/base-document.css?raw';
 import { resolveTypeSystem } from '../themes';
+import { resolveDocumentColors } from '../themes/colorPresets';
 import type { LayoutMode, PageSettings, PdfTheme } from '../themes/types';
 
 export interface ExportPdfParams {
@@ -24,6 +25,7 @@ function buildPayload(params: ExportPdfParams) {
     ? { ...pageSettings, layoutMode: overrideLayoutMode }
     : pageSettings;
   const typeSystem = resolveTypeSystem(theme, effectiveSettings.fontPreset);
+  const resolvedColors = resolveDocumentColors(theme, effectiveSettings);
   return {
     effectiveSettings,
     payload: {
@@ -34,9 +36,11 @@ function buildPayload(params: ExportPdfParams) {
       title: title || 'Marquedipity',
       themeId: theme.id,
       typeSystem,
-      paperBg: theme.paperBg,
-      headerInk: theme.inkMuted,
-      headerRule: theme.ruleColor,
+      paperTone: resolvedColors.paperTone,
+      colorVars: resolvedColors.cssVars,
+      paperBg: resolvedColors.paperBg,
+      headerInk: resolvedColors.inkMuted,
+      headerRule: resolvedColors.ruleColor,
       headerFont: theme.headerFont,
       pageSettings: effectiveSettings,
     },

@@ -15,6 +15,8 @@ export interface PageSettings {
   bodyWeight: number | null;
   fontRound: number;
   inkSaver: boolean;
+  pageBgColor: string | null;
+  textColor: string | null;
   numberedHeadings: boolean;
   dropCap: boolean;
   cjkIndent: boolean;
@@ -72,6 +74,8 @@ export const DEFAULT_PAGE_SETTINGS: PageSettings = {
   bodyWeight: 350,
   fontRound: 0,
   inkSaver: false,
+  pageBgColor: null,
+  textColor: null,
   numberedHeadings: false,
   dropCap: false,
   cjkIndent: false,

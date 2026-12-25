@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
+import {
+  COLOR_PRESETS,
+  normalizeHex,
+  relativeLuminance,
+  resolveDocumentColors,
+} from '../themes/colorPresets';
 import type {
   FontPreset,
   FooterStyle,
@@ -48,13 +54,52 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
   onChange,
   onResetTypography,
 }) => {
-  const [tab, setTab] = useState<'font' | 'page'>('font');
+  const [tab, setTab] = useState<'font' | 'color' | 'page'>('font');
   const isDesktop = settings.layoutMode === 'desktop';
+  const resolvedColors = resolveDocumentColors(activeTheme, settings);
+  const lightPresets = COLOR_PRESETS.filter((p) => p.tone === 'light');
+  const darkPresets = COLOR_PRESETS.filter((p) => p.tone === 'dark');
+  const normBg = normalizeHex(settings.pageBgColor);
+  const normText = normalizeHex(settings.textColor);
+  const hasCustomColor = Boolean(normBg || normText);
 
   const headingDisplay = settings.headingWeight ?? '默认';
   const headingSliderVal = settings.headingWeight ?? (activeTheme.defaults?.headingWeight ?? 600);
   const bodyDisplay = settings.bodyWeight ?? '默认';
   const bodySliderVal = settings.bodyWeight ?? (activeTheme.defaults?.bodyWeight ?? 400);
+
+  const renderPresetBtn = (preset: (typeof COLOR_PRESETS)[number]) => {
+    const isActive =
+      !settings.inkSaver &&
+      normBg === preset.pageBg.toUpperCase() &&
+      normText === preset.textColor.toUpperCase();
+    return (
+      <button
+        key={preset.id}
+        type="button"
+        className={`color-preset-btn${isActive ? ' is-active' : ''}`}
+        onClick={() =>
+          onChange({
+            pageBgColor: preset.pageBg,
+            textColor: preset.textColor,
+            inkSaver: false,
+          })
+        }
+        title={`${preset.name}（${preset.pageBg} / ${preset.textColor}）`}
+      >
+        <span
+          className="color-preset-swatch"
+          style={{
+            background: preset.pageBg,
+            color: preset.textColor,
+          }}
+        >
+          Aa
+        </span>
+        <span className="color-preset-name">{preset.name}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="settings-popover" role="dialog" aria-label="排版设置">
@@ -65,6 +110,13 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
           onClick={() => setTab('font')}
         >
           字体
+        </button>
+        <button
+          type="button"
+          className={`popover-tab${tab === 'color' ? ' is-active' : ''}`}
+          onClick={() => setTab('color')}
+        >
+          色彩
         </button>
         <button
           type="button"
@@ -192,6 +244,98 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
             />
           </div>
         </div>
+      ) : tab === 'color' ? (
+        <div className="popover-body">
+          <div className="setting-row">
+            <div className="setting-label-row">
+              <span>推荐配色</span>
+              <button
+                type="button"
+                className="ui-btn ui-btn-ghost"
+                style={{ height: 22, padding: '0 5px', fontSize: 11 }}
+                disabled={!hasCustomColor}
+                onClick={() => onChange({ pageBgColor: null, textColor: null })}
+              >
+                <RotateCcw size={11} />
+                <span>跟随风格</span>
+              </button>
+            </div>
+
+            <div className="color-preset-group">
+              <span className="color-group-label">浅色</span>
+              <div className="color-preset-grid">{lightPresets.map(renderPresetBtn)}</div>
+            </div>
+
+            <div className="color-preset-group">
+              <span className="color-group-label">深色</span>
+              <div className="color-preset-grid">{darkPresets.map(renderPresetBtn)}</div>
+            </div>
+          </div>
+
+          <div className="setting-row">
+            <div className="setting-label-row">
+              <span>自定义</span>
+            </div>
+            <div className="custom-color-grid">
+              <div className="custom-color-field">
+                <label className="color-swatch-label" title="自定义页面背景色">
+                  <input
+                    type="color"
+                    className="color-swatch-input"
+                    value={resolvedColors.paperBg}
+                    onChange={(e) =>
+                      onChange({
+                        pageBgColor: e.target.value.toUpperCase(),
+                        inkSaver: false,
+                      })
+                    }
+                  />
+                  <span className="color-field-meta">
+                    <span className="color-field-title">页面</span>
+                    <span className="color-hex-text">{resolvedColors.paperBg}</span>
+                  </span>
+                </label>
+                {normBg && (
+                  <button
+                    type="button"
+                    className="color-clear-btn"
+                    aria-label="恢复默认页面色"
+                    onClick={() => onChange({ pageBgColor: null })}
+                  >
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+
+              <div className="custom-color-field">
+                <label className="color-swatch-label" title="自定义文字颜色">
+                  <input
+                    type="color"
+                    className="color-swatch-input"
+                    value={resolvedColors.inkPrimary}
+                    onChange={(e) =>
+                      onChange({ textColor: e.target.value.toUpperCase() })
+                    }
+                  />
+                  <span className="color-field-meta">
+                    <span className="color-field-title">文字</span>
+                    <span className="color-hex-text">{resolvedColors.inkPrimary}</span>
+                  </span>
+                </label>
+                {normText && (
+                  <button
+                    type="button"
+                    className="color-clear-btn"
+                    aria-label="恢复默认文字色"
+                    onClick={() => onChange({ textColor: null })}
+                  >
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       ) : (
         <div className="popover-body">
           {isDesktop && (
@@ -263,7 +407,20 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
                 <input
                   type="checkbox"
                   checked={settings.inkSaver}
-                  onChange={(e) => onChange({ inkSaver: e.target.checked })}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    if (next) {
+                      onChange({
+                        inkSaver: true,
+                        pageBgColor: null,
+                        ...(settings.textColor && relativeLuminance(settings.textColor) > 0.5
+                          ? { textColor: null }
+                          : {}),
+                      });
+                    } else {
+                      onChange({ inkSaver: false });
+                    }
+                  }}
                 />
                 <span>白底省墨</span>
               </label>

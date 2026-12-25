@@ -3,15 +3,22 @@ import type { PdfTheme } from '../themes/types';
 
 let renderSeq = 0;
 
+export interface MermaidColorOverrides {
+  paperBg: string;
+  inkPrimary: string;
+  inkMuted: string;
+  ruleColor: string;
+}
+
 export async function renderMermaidInContainer(
   container: HTMLElement,
   theme: PdfTheme,
-  inkSaver: boolean,
+  colors: MermaidColorOverrides,
 ): Promise<void> {
   const blocks = Array.from(container.querySelectorAll<HTMLElement>('.mermaid-block[data-mermaid]'));
   if (blocks.length === 0) return;
 
-  const paperBg = inkSaver ? '#FFFFFF' : theme.paperBg;
+  const { paperBg, inkPrimary, inkMuted, ruleColor } = colors;
 
   mermaid.initialize({
     startOnLoad: false,
@@ -22,18 +29,18 @@ export async function renderMermaidInContainer(
     themeVariables: {
       background: paperBg,
       primaryColor: paperBg,
-      primaryBorderColor: theme.inkPrimary,
-      primaryTextColor: theme.inkPrimary,
+      primaryBorderColor: inkPrimary,
+      primaryTextColor: inkPrimary,
       secondaryColor: paperBg,
-      secondaryBorderColor: theme.inkMuted,
-      secondaryTextColor: theme.inkPrimary,
+      secondaryBorderColor: inkMuted,
+      secondaryTextColor: inkPrimary,
       tertiaryColor: paperBg,
-      lineColor: theme.inkMuted,
-      textColor: theme.inkPrimary,
+      lineColor: inkMuted,
+      textColor: inkPrimary,
       mainBkg: paperBg,
-      nodeBorder: theme.inkPrimary,
+      nodeBorder: inkPrimary,
       clusterBkg: paperBg,
-      clusterBorder: theme.ruleColor,
+      clusterBorder: ruleColor,
       edgeLabelBackground: paperBg,
       fontFamily: theme.mermaidFont,
       fontSize: '12.5px',

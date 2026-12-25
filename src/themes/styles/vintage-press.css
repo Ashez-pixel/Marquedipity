@@ -42,12 +42,12 @@
 .pdf-document[data-theme='vintage-press'] h1 {
   font-size: 20pt;
   font-weight: 700;
-  color: #1f1c17;
+  color: var(--ink-primary);
   padding: 10pt 0;
   margin-bottom: 1em;
-  border-top: 2pt solid #221f1a;
-  border-bottom: 0.75pt solid #221f1a;
-  box-shadow: 0 3pt 0 -1pt var(--bg-paper), 0 4pt 0 -1pt #221f1a;
+  border-top: 2pt solid var(--rule-strong);
+  border-bottom: 0.75pt solid var(--rule-strong);
+  box-shadow: 0 3pt 0 -1pt var(--bg-paper), 0 4pt 0 -1pt var(--rule-strong);
   letter-spacing: 0.03em;
   text-align: center;
 }
@@ -55,11 +55,11 @@
 .pdf-document[data-theme='vintage-press'] h2 {
   font-size: 12.6pt;
   font-weight: 700;
-  color: #221f1a;
+  color: var(--ink-primary);
   letter-spacing: 0.05em;
   margin-top: 1.45em;
   padding-bottom: 3pt;
-  border-bottom: 0.75pt solid #8a8172;
+  border-bottom: 0.75pt solid var(--ink-muted);
   counter-increment: vp-sec;
 }
 
@@ -68,8 +68,8 @@
   display: inline-block;
   margin-right: 7pt;
   padding: 1pt 4.5pt;
-  background: #221f1a;
-  color: #faf6ee;
+  background: var(--ink-primary);
+  color: var(--bg-paper);
   font-family: var(--font-mono);
   font-size: 7.4pt;
   letter-spacing: 0.08em;
@@ -90,15 +90,15 @@
   font-weight: 700;
   padding: 3pt 7pt;
   margin: 2pt 7pt 2pt 0;
-  background: #221f1a;
-  color: #faf6ee;
+  background: var(--ink-primary);
+  color: var(--bg-paper);
 }
 
 .pdf-document[data-theme='vintage-press'] blockquote {
   margin: 0.9em 0;
   padding: 8pt 12pt;
-  border-left: 3pt double #221f1a;
-  background: #f2ece0;
+  border-left: 3pt double var(--rule-strong);
+  background: var(--bg-surface);
   color: var(--ink-secondary);
 }
 
@@ -109,15 +109,15 @@
 /* Double-framed press note boxes (print-safe via inset box-shadow instead of negative outline) */
 .pdf-document[data-theme='vintage-press'] .callout {
   padding: 0;
-  border: 1pt solid #221f1a;
+  border: 1pt solid var(--rule-strong);
   border-radius: 0;
-  background: #f4eee2;
-  box-shadow: inset 0 0 0 2pt #faf6ee, inset 0 0 0 2.6pt #221f1a;
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 2pt var(--bg-paper), inset 0 0 0 2.6pt var(--rule-strong);
 }
 
 .pdf-document[data-theme='vintage-press'] .callout-title {
-  background: #221f1a;
-  color: #faf6ee;
+  background: var(--ink-primary);
+  color: var(--bg-paper);
   font-family: var(--font-mono);
   font-size: 7.6pt;
   letter-spacing: 0.1em;
@@ -132,13 +132,13 @@
 
 /* Classic ledger tables */
 .pdf-document[data-theme='vintage-press'] table {
-  border: 1pt solid #221f1a;
+  border: 1pt solid var(--rule-strong);
 }
 
 .pdf-document[data-theme='vintage-press'] thead th {
-  background: #e9e0cf;
-  border-bottom: 1pt solid #221f1a;
-  border-right: 0.5pt solid #a79e8d;
+  background: var(--bg-surface);
+  border-bottom: 1pt solid var(--rule-strong);
+  border-right: 0.5pt solid var(--rule-color);
   font-family: var(--font-mono);
   font-size: 8.2pt;
   text-transform: uppercase;
@@ -151,33 +151,33 @@
 }
 
 .pdf-document[data-theme='vintage-press'] tbody td {
-  border-bottom: 0.5pt solid #b8ae9b;
-  border-right: 0.5pt solid #c8bfa8;
+  border-bottom: 0.5pt solid var(--rule-color);
+  border-right: 0.5pt solid var(--rule-color);
 }
 
 /* Typewriter dossier code blocks */
 .pdf-document[data-theme='vintage-press'] .code-block-wrap {
   border: none;
-  border-left: 1.6pt dashed #6e6559;
+  border-left: 1.6pt dashed var(--ink-muted);
   border-radius: 0;
-  background: #ede5d6;
+  background: var(--bg-code);
 }
 
 .pdf-document[data-theme='vintage-press'] .gadget-card {
   border-radius: 0;
-  border-color: #8c8270;
-  background: #f2ece0;
+  border-color: var(--rule-color);
+  background: var(--bg-surface);
 }
 
 .pdf-document[data-theme='vintage-press'] .kpi-card {
   border-top: 1.8pt solid var(--accent-primary);
-  border-bottom: 0.6pt solid #8c8270;
+  border-bottom: 0.6pt solid var(--rule-color);
 }
 
 .pdf-document[data-theme='vintage-press'] hr {
   border: none;
-  border-top: 1.2pt solid #221f1a;
-  border-bottom: 0.5pt solid #221f1a;
+  border-top: 1.2pt solid var(--rule-strong);
+  border-bottom: 0.5pt solid var(--rule-strong);
   height: 2.4pt;
   margin: 1.4em 0;
 }

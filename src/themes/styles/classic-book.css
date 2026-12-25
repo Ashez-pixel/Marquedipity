@@ -107,7 +107,7 @@
   border-top: 0.75pt solid var(--accent-secondary);
   border-bottom: 0.75pt solid var(--accent-secondary);
   border-radius: 0;
-  background: #f6f2ea;
+  background: var(--bg-surface);
   text-align: left;
 }
 
