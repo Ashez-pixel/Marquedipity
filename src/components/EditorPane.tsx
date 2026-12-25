@@ -14,64 +14,56 @@ import type { WorkspaceView } from './PreviewPane';
 
 interface GadgetSnippet {
   label: string;
-  tag: string;
   snippet: string;
 }
 
 const GADGET_SNIPPETS: GadgetSnippet[] = [
   {
-    label: '提示框（Note）',
-    tag: 'Callout',
-    snippet: '\n> [!NOTE] 说明标题\n> 在这里写补充说明。\n',
+    label: '说明框',
+    snippet: '\n> [!NOTE] 说明\n> 补充背景或前提条件。\n',
   },
   {
-    label: '提醒框（Tip / Warning）',
-    tag: 'Callout',
-    snippet: '\n> [!TIP] 实用建议\n> 写下关键操作建议。\n\n> [!WARNING] 注意事项\n> 标出容易遗漏的限制。\n',
+    label: '提示框',
+    snippet: '\n> [!TIP] 建议\n> 写下关键操作建议。\n',
+  },
+  {
+    label: '警告框',
+    snippet: '\n> [!WARNING] 注意\n> 标出容易遗漏的限制。\n',
   },
   {
     label: '定理与证明',
-    tag: 'LaTeX',
-    snippet: '\n> [!THEOREM] 定理标题\n> 陈述核心结论与条件。\n\n> [!PROOF]\n> 写出关键推导过程。\n',
+    snippet: '\n> [!THEOREM] 定理\n> 陈述核心结论与条件。\n\n> [!PROOF]\n> 写出关键推导过程。\n',
   },
   {
-    label: 'KPI 指标卡片',
-    tag: 'Grid',
-    snippet: '\n:::kpi\n98.6% | 核心指标 | 较上月 +3.2%\n120 ms | 响应耗时 | P95 稳定区间\n24 h | 持续可用 | 全天候运行\n:::\n',
+    label: '指标卡',
+    snippet: '\n:::kpi\n60–72 字 | 理想行长 | 西文舒适区\n1.65× | 基准行高 | 降低回视疲劳\n3:1 | 留白比例 | 页边与栏距\n:::\n',
   },
   {
-    label: '并排分栏',
-    tag: 'Columns',
-    snippet: '\n:::columns\n**左栏标题**\n\n- 要点一\n- 要点二\n\n|||\n\n**右栏标题**\n\n- 对比项一\n- 对比项二\n:::\n',
+    label: '分栏',
+    snippet: '\n:::columns\n**左栏**\n\n- 要点一\n- 要点二\n\n|||\n\n**右栏**\n\n- 对比项一\n- 对比项二\n:::\n',
   },
   {
     label: '时间线',
-    tag: 'Timeline',
-    snippet: '\n:::timeline\n- **阶段一**：明确核心目标与边界。\n- **阶段二**：搭建原型并验证关键路径。\n- **阶段三**：完成最终排版与导出。\n:::\n',
+    snippet: '\n:::timeline\n- **第一阶段**：明确目标与边界。\n- **第二阶段**：完成主体结构与验证。\n- **第三阶段**：校对并导出成稿。\n:::\n',
   },
   {
-    label: 'Mermaid 流程图',
-    tag: 'SVG',
-    snippet: '\n```mermaid\nflowchart LR\n    A[输入] --> B[处理]\n    B --> C{判断}\n    C -->|通过| D[导出 PDF]\n    C -->|调整| A\n```\n',
+    label: '流程图',
+    snippet: '\n```mermaid\nflowchart LR\n    A[输入] --> B[整理]\n    B --> C{校对}\n    C -->|定稿| D[导出 PDF]\n    C -->|修改| A\n```\n',
   },
   {
-    label: '数学公式与化学式',
-    tag: 'KaTeX',
-    snippet: '\n$$\nE = mc^2, \\qquad \\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}\n$$\n\n化学式：$\\ce{CO2 + H2O <=> H2CO3}$\n',
+    label: '数学公式',
+    snippet: '\n$$\nE = mc^2, \\qquad \\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}\n$$\n',
   },
   {
     label: '表格',
-    tag: 'GFM',
-    snippet: '\n| 维度 | 方案 A | 方案 B |\n| :--- | :--- | :--- |\n| 成本 | 低 | 中 |\n| 质量 | 稳健 | 极高 |\n',
+    snippet: '\n| 维度 | 方案 A | 方案 B |\n| :--- | :--- | :--- |\n| 密度 | 紧凑 | 舒展 |\n| 用途 | 报告 | 长文 |\n',
   },
   {
     label: '折叠块',
-    tag: 'Details',
-    snippet: '\n<details>\n<summary>展开补充细节</summary>\n导出 PDF 时会自动展开全部内容。\n</details>\n',
+    snippet: '\n<details>\n<summary>补充说明</summary>\n导出 PDF 时会自动展开。\n</details>\n',
   },
   {
-    label: '手动分页符',
-    tag: 'Break',
+    label: '分页符',
     snippet: '\n---pagebreak---\n',
   },
 ];
@@ -163,7 +155,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     const prevValue = value;
     replaceSelectionWith(result.text, start, end);
 
-    onNotify('已转换富文本为 Markdown', '改用纯文本', () => {
+    onNotify('已转为 Markdown', '改用纯文本', () => {
       const reverted = `${prevValue.slice(0, start)}${result.plainFallback}${prevValue.slice(end)}`;
       onChange(reverted);
     });
@@ -189,7 +181,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       const text = await navigator.clipboard.readText();
       if (text) insertTextAtCursor(text);
     } catch {
-      onNotify('请直接按 Ctrl + V 粘贴');
+      onNotify('请按 Ctrl + V 粘贴');
     }
   };
 
@@ -210,7 +202,6 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   };
 
   const charCount = value.replace(/\s+/g, '').length;
-  const readingMinutes = Math.max(1, Math.round(charCount / 420));
 
   return (
     <section
@@ -229,11 +220,11 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           <div className="popover-anchor" ref={menuRef}>
             <button type="button" className="ui-btn" onClick={() => setMenuOpen((v) => !v)}>
               <Plus size={13} />
-              <span>插入组件</span>
-              <ChevronDown size={12} />
+              <span>插入</span>
+              <ChevronDown size={11} />
             </button>
             {menuOpen && (
-              <div className="dropdown-menu align-left" style={{ minWidth: 220, maxHeight: 380, overflowY: 'auto' }}>
+              <div className="dropdown-menu align-left" style={{ minWidth: 148, maxHeight: 380, overflowY: 'auto' }}>
                 {GADGET_SNIPPETS.map((item) => (
                   <button
                     key={item.label}
@@ -245,7 +236,6 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
                     }}
                   >
                     <span>{item.label}</span>
-                    <span className="menu-tag">{item.tag}</span>
                   </button>
                 ))}
               </div>
@@ -299,7 +289,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
           />
           <button type="button" className="ui-btn ui-btn-ghost" onClick={() => fileRef.current?.click()}>
             <Upload size={13} />
-            <span>导入文件</span>
+            <span>导入</span>
           </button>
           <button
             type="button"
@@ -321,14 +311,13 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         onPaste={handlePaste}
         onKeyDown={handleKeyDown}
         onScroll={handleScroll}
-        placeholder="粘贴 Markdown 或拖入 .md 文件"
+        placeholder="粘贴 Markdown，或拖入 .md 文件"
         spellCheck={false}
       />
 
       <div className="editor-footer">
         <div className="footer-stats">
           <span>{charCount} 字</span>
-          <span>约 {readingMinutes} 分钟</span>
         </div>
         <div className="footer-stats">
           {viewMode === 'split' && (
@@ -347,7 +336,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               checked={smartPaste}
               onChange={(e) => onToggleSmartPaste(e.target.checked)}
             />
-            <span>智能还原粘贴</span>
+            <span>粘贴转 Markdown</span>
           </label>
         </div>
       </div>

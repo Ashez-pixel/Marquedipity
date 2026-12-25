@@ -12,7 +12,6 @@ export async function renderMermaidInContainer(
   if (blocks.length === 0) return;
 
   const paperBg = inkSaver ? '#FFFFFF' : theme.paperBg;
-  const surfaceBg = inkSaver ? '#F8FAFC' : theme.surfaceBg;
 
   mermaid.initialize({
     startOnLoad: false,
@@ -22,22 +21,22 @@ export async function renderMermaidInContainer(
     flowchart: { htmlLabels: true, curve: 'basis' },
     themeVariables: {
       background: paperBg,
-      primaryColor: surfaceBg,
-      primaryBorderColor: theme.accentPrimary,
+      primaryColor: paperBg,
+      primaryBorderColor: theme.inkPrimary,
       primaryTextColor: theme.inkPrimary,
       secondaryColor: paperBg,
-      secondaryBorderColor: theme.accentSecondary,
+      secondaryBorderColor: theme.inkMuted,
       secondaryTextColor: theme.inkPrimary,
-      tertiaryColor: surfaceBg,
-      lineColor: theme.accentPrimary,
+      tertiaryColor: paperBg,
+      lineColor: theme.inkMuted,
       textColor: theme.inkPrimary,
-      mainBkg: surfaceBg,
-      nodeBorder: theme.accentPrimary,
+      mainBkg: paperBg,
+      nodeBorder: theme.inkPrimary,
       clusterBkg: paperBg,
       clusterBorder: theme.ruleColor,
       edgeLabelBackground: paperBg,
       fontFamily: theme.mermaidFont,
-      fontSize: '13px',
+      fontSize: '12.5px',
     },
   });
 
@@ -63,7 +62,6 @@ export async function renderMermaidInContainer(
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       block.innerHTML = `<div class="mermaid-error">Mermaid 语法错误：${msg.replace(/</g, '&lt;')}</div>`;
-      // Clean up any stray temp element Mermaid may have appended to body
       document.getElementById(`d${id}`)?.remove();
     }
   }

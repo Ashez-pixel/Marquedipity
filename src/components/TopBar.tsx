@@ -7,7 +7,6 @@ import {
   Loader2,
   Monitor,
   Moon,
-  Palette,
   PanelLeft,
   Printer,
   ScrollText,
@@ -83,6 +82,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <PanelLeft size={15} />
           <span>文稿</span>
         </button>
+        <span className="bar-divider" aria-hidden="true" />
         <div className="brand-mark">
           <span className="brand-seal">M</span>
           <span>Marquedipity</span>
@@ -102,7 +102,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           type="button"
           className="ui-btn theme-trigger"
           onClick={onOpenThemeDrawer}
-          title="切换或自定义排版风格"
+          aria-label="选择风格"
         >
           <span
             className="swatch-dot"
@@ -111,7 +111,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             }}
           />
           <span>{activeTheme.name}</span>
-          <Palette size={13} className="muted-icon" />
+          <ChevronDown size={12} />
         </button>
 
         <div className="segmented" role="group" aria-label="输出版式">
@@ -120,15 +120,15 @@ export const TopBar: React.FC<TopBarProps> = ({
             className={`seg-btn${pageSettings.layoutMode === 'desktop' ? ' is-active' : ''}`}
             onClick={() => onUpdateSettings({ layoutMode: 'desktop' })}
           >
-            <Monitor size={13} />
-            <span>电脑版</span>
+            <Monitor size={12} />
+            <span>电脑</span>
           </button>
           <button
             type="button"
             className={`seg-btn${pageSettings.layoutMode === 'mobile-paged' ? ' is-active' : ''}`}
             onClick={() => onUpdateSettings({ layoutMode: 'mobile-paged' })}
           >
-            <Smartphone size={13} />
+            <Smartphone size={12} />
             <span>手机分页</span>
           </button>
           <button
@@ -136,7 +136,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             className={`seg-btn${pageSettings.layoutMode === 'mobile-long' ? ' is-active' : ''}`}
             onClick={() => onUpdateSettings({ layoutMode: 'mobile-long' })}
           >
-            <ScrollText size={13} />
+            <ScrollText size={12} />
             <span>手机长页</span>
           </button>
         </div>
@@ -150,7 +150,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             onClick={() => setSettingsOpen((v) => !v)}
           >
             <SlidersHorizontal size={14} />
-            <span>排版与字重</span>
+            <span>排版</span>
           </button>
           {settingsOpen && (
             <PageSettingsPopover
@@ -166,7 +166,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           type="button"
           className="ui-btn ui-btn-icon"
           onClick={onToggleStudioTheme}
-          title={studioTheme === 'dark' ? '切换浅色工作台' : '切换深色工作台'}
+          title={studioTheme === 'dark' ? '浅色界面' : '深色界面'}
           aria-label={studioTheme === 'dark' ? '切换浅色工作台' : '切换深色工作台'}
         >
           {studioTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
@@ -176,7 +176,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           type="button"
           className="ui-btn ui-btn-icon"
           onClick={onPrint}
-          title="调用系统打印"
+          title="打印"
           aria-label="打印"
         >
           <Printer size={14} />
@@ -203,10 +203,10 @@ export const TopBar: React.FC<TopBarProps> = ({
             type="button"
             className="ui-btn ui-btn-primary split-caret"
             disabled={exporting}
-            aria-label="更多导出选项"
+            aria-label="更多导出格式"
             onClick={() => setExportMenuOpen((v) => !v)}
           >
-            <ChevronDown size={14} />
+            <ChevronDown size={13} />
           </button>
           {exportMenuOpen && (
             <div className="dropdown-menu">
@@ -220,7 +220,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <Monitor size={13} />
-                  导出电脑版 PDF
+                  电脑版 PDF
                 </span>
                 <span className="menu-tag">{pageSettings.paperSize}</span>
               </button>
@@ -234,9 +234,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <Smartphone size={13} />
-                  导出手机分页 PDF
+                  手机分页 PDF
                 </span>
-                <span className="menu-tag">9:16</span>
               </button>
               <button
                 type="button"
@@ -248,9 +247,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <ScrollText size={13} />
-                  导出手机长页 PDF
+                  手机长页 PDF
                 </span>
-                <span className="menu-tag">单页</span>
               </button>
               <button
                 type="button"
@@ -262,7 +260,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <Layers size={13} />
-                  同时导出电脑和手机版
+                  同时导出双版
                 </span>
               </button>
               <div className="menu-sep" />
@@ -276,9 +274,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <ImageDown size={13} />
-                  导出高清长图 PNG
+                  导出长图 PNG
                 </span>
-                <span className="menu-tag">2x</span>
               </button>
             </div>
           )}

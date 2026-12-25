@@ -1,40 +1,40 @@
-/* Theme: google-flex (极简灵动 / Google Sans Flex Light & Variable Typography) */
+/* Theme: google-flex (极简灵动 / Pure Google Sans Flex Light editorial) */
 
 .pdf-document[data-theme='google-flex'] {
   --bg-paper: #ffffff;
-  --bg-surface: #f7f9fc;
-  --bg-code: #f5f7fa;
-  --ink-primary: #1f2329;
-  --ink-secondary: #4b5563;
-  --ink-muted: #717a87;
-  --accent-primary: #1a73e8;
-  --accent-secondary: #00899b;
-  --accent-soft: rgba(26, 115, 232, 0.06);
-  --rule-color: #e2e8f0;
-  --rule-strong: #cbd5e1;
+  --bg-surface: #f7f7f5;
+  --bg-code: #f6f6f4;
+  --ink-primary: #1c1e21;
+  --ink-secondary: #4e535c;
+  --ink-muted: #7b8089;
+  --accent-primary: #1d4ed8;
+  --accent-secondary: #0f766e;
+  --accent-soft: rgba(29, 78, 216, 0.05);
+  --rule-color: #e4e4e0;
+  --rule-strong: #1c1e21;
 
   --font-display: 'Google Sans Flex VF', 'Google Sans Flex', 'Noto Sans SC VF', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   --font-body: 'Google Sans Flex VF', 'Google Sans Flex', 'Noto Sans SC VF', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   --font-ui: 'Google Sans Flex VF', 'Google Sans Flex', 'Noto Sans SC VF', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'Cascadia Code', 'Consolas', monospace;
   --font-size-base: 10.1pt;
-  --line-height-base: 1.76;
-  --paragraph-spacing: 0.78em;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --line-height-base: 1.78;
+  --paragraph-spacing: 0.8em;
+  --radius-sm: 2px;
+  --radius-md: 4px;
 
-  --callout-note: #1a73e8;
-  --callout-note-bg: #f3f8ff;
-  --callout-tip: #00899b;
-  --callout-tip-bg: #eff9fa;
-  --callout-important: #5b4bd5;
-  --callout-important-bg: #f5f3ff;
-  --callout-warning: #b45309;
-  --callout-warning-bg: #fffaf0;
-  --callout-caution: #c5221f;
-  --callout-caution-bg: #fef3f2;
-  --callout-neutral: #4b5563;
-  --callout-neutral-bg: #f7f9fc;
+  --callout-note: #2c4a6e;
+  --callout-note-bg: #f6f6f4;
+  --callout-tip: #2d5a4c;
+  --callout-tip-bg: #f6f6f4;
+  --callout-important: #374151;
+  --callout-important-bg: #f6f6f4;
+  --callout-warning: #8a5a18;
+  --callout-warning-bg: #f8f6f0;
+  --callout-caution: #8c2620;
+  --callout-caution-bg: #f9f4f3;
+  --callout-neutral: #4e535c;
+  --callout-neutral-bg: #f6f6f4;
 
   font-weight: 350;
   font-variation-settings: 'wght' 350, 'ROND' var(--font-round, 0);
@@ -48,65 +48,53 @@
 
 .pdf-document[data-theme='google-flex'] h1 {
   font-family: var(--font-display);
-  font-size: 24pt;
-  font-weight: 280;
-  font-variation-settings: 'wght' 280, 'ROND' var(--font-round, 0);
-  line-height: 1.2;
+  font-size: 25pt;
+  font-weight: 260;
+  font-variation-settings: 'wght' 260, 'ROND' var(--font-round, 0);
+  line-height: 1.18;
   letter-spacing: -0.02em;
-  color: #111827;
-  padding-bottom: 10pt;
-  margin-bottom: 0.9em;
-  border-bottom: 0.8pt solid #e2e8f0;
+  color: #111315;
+  padding-bottom: 12pt;
+  margin-bottom: 1em;
+  border-bottom: 0.6pt solid #dcdcd6;
 }
 
 .pdf-document[data-theme='google-flex'] h2 {
   font-family: var(--font-display);
-  font-size: 14pt;
-  font-weight: 340;
-  font-variation-settings: 'wght' 340, 'ROND' var(--font-round, 0);
-  color: #111827;
+  font-size: 13.8pt;
+  font-weight: 360;
+  font-variation-settings: 'wght' 360, 'ROND' var(--font-round, 0);
+  color: #111315;
   letter-spacing: -0.01em;
-  margin-top: 1.55em;
-  padding-bottom: 3pt;
-  border-bottom: 0.5pt solid #edf1f7;
-}
-
-.pdf-document[data-theme='google-flex'] h2::before {
-  content: '';
-  display: inline-block;
-  width: 5pt;
-  height: 5pt;
-  border-radius: 50%;
-  background: var(--accent-primary);
-  margin-right: 7pt;
-  vertical-align: 2pt;
+  margin-top: 2em;
+  padding-bottom: 4pt;
+  border-bottom: 0.5pt solid #e8e8e4;
 }
 
 .pdf-document[data-theme='google-flex'] h3 {
   font-family: var(--font-display);
-  font-size: 11.4pt;
-  font-weight: 420;
-  font-variation-settings: 'wght' 420, 'ROND' var(--font-round, 0);
-  color: var(--accent-primary);
+  font-size: 11.2pt;
+  font-weight: 460;
+  font-variation-settings: 'wght' 460, 'ROND' var(--font-round, 0);
+  color: #1c1e21;
 }
 
 .pdf-document[data-theme='google-flex'][data-drop-cap='true'] h1 + p::first-letter {
   float: left;
   font-family: var(--font-display);
-  font-size: 2.9em;
-  font-weight: 240;
-  font-variation-settings: 'wght' 240, 'ROND' var(--font-round, 0);
-  line-height: 0.86;
-  color: var(--accent-primary);
+  font-size: 2.8em;
+  font-weight: 220;
+  font-variation-settings: 'wght' 220, 'ROND' var(--font-round, 0);
+  line-height: 0.85;
+  color: #111315;
   padding: 2pt 7pt 0 0;
 }
 
 .pdf-document[data-theme='google-flex'] blockquote {
-  margin: 0.95em 0;
-  padding: 8pt 14pt;
-  border-left: 1.8pt solid var(--accent-primary);
-  background: #f8fafd;
-  border-radius: 0 8px 8px 0;
+  margin: 1.1em 0;
+  padding: 4pt 0 4pt 14pt;
+  border-left: 1.4pt solid #1c1e21;
+  background: transparent;
   color: var(--ink-secondary);
 }
 
@@ -115,55 +103,43 @@
 }
 
 .pdf-document[data-theme='google-flex'] .callout {
-  border: 0.55pt solid rgba(26, 115, 232, 0.14);
-  border-left: 2.4pt solid var(--callout-color);
-  border-radius: 8px;
+  border-left: 1.6pt solid var(--callout-color);
+  border-radius: 0;
 }
 
 .pdf-document[data-theme='google-flex'] .callout-title {
-  font-weight: 500;
-  font-variation-settings: 'wght' 500, 'ROND' var(--font-round, 0);
+  font-weight: 520;
+  font-variation-settings: 'wght' 520, 'ROND' var(--font-round, 0);
 }
 
 .pdf-document[data-theme='google-flex'] table {
-  border-top: 0.9pt solid #cbd5e1;
-  border-bottom: 0.9pt solid #cbd5e1;
+  border-top: 1pt solid #1c1e21;
+  border-bottom: 1pt solid #1c1e21;
 }
 
 .pdf-document[data-theme='google-flex'] thead th {
-  background: #f7f9fc;
-  color: #1f2329;
+  background: transparent;
+  color: #1c1e21;
   font-weight: 500;
-  border-bottom: 0.7pt solid #d9e1eb;
+  border-bottom: 0.6pt solid #9ca3af;
 }
 
 .pdf-document[data-theme='google-flex'] tbody td {
-  border-bottom: 0.45pt solid #edf1f7;
+  border-bottom: 0.4pt solid #e8e8e4;
 }
 
-.pdf-document[data-theme='google-flex'] .kpi-card {
-  background: #f8fafd;
-  border: 0.55pt solid #e2e8f0;
-  border-top: 1.8pt solid var(--accent-primary);
-  border-radius: 8px;
+.pdf-document[data-theme='google-flex'] tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .pdf-document[data-theme='google-flex'] .kpi-value {
-  font-weight: 300;
-  font-variation-settings: 'wght' 300, 'ROND' var(--font-round, 0);
-  color: var(--accent-primary);
-}
-
-.pdf-document[data-theme='google-flex'] .gadget-card,
-.pdf-document[data-theme='google-flex'] .gadget-col,
-.pdf-document[data-theme='google-flex'] .mermaid-block,
-.pdf-document[data-theme='google-flex'] .code-block-wrap {
-  border-color: #e2e8f0;
-  border-radius: 8px;
+  font-weight: 280;
+  font-variation-settings: 'wght' 280, 'ROND' var(--font-round, 0);
+  color: #111315;
 }
 
 .pdf-document[data-theme='google-flex'] hr {
   border: none;
-  border-top: 0.6pt solid #e2e8f0;
-  margin: 1.5em 0;
+  border-top: 0.5pt solid #dcdcd6;
+  margin: 1.7em 0;
 }

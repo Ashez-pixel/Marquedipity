@@ -140,10 +140,10 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   const approxLongMm = Math.round((sheetHeight / 96) * 25.4);
   const formatLabel =
     settings.layoutMode === 'mobile-paged'
-      ? `手机分页 · 约 ${pageCount} 页`
+      ? `手机分页 · ${pageCount} 页`
       : settings.layoutMode === 'mobile-long'
-        ? `手机长页 · 1 页 · ${approxLongMm}mm`
-        : `${settings.paperSize} · 约 ${pageCount} 页`;
+        ? `手机长页 · ${approxLongMm}mm`
+        : `${settings.paperSize} · ${pageCount} 页`;
 
   const strongWeight =
     settings.bodyWeight !== null ? Math.min(900, settings.bodyWeight + 220) : undefined;
@@ -290,7 +290,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
                     </span>
                   )}
                   <span className="preview-guide-pill">
-                    第 {idx + 1} 页 · 第 {idx + 2} 页
+                    第 {idx + 2} 页
                   </span>
                 </div>
               ))}

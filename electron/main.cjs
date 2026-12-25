@@ -220,6 +220,7 @@ html, body {
   padding: 0 !important;
   width: ${isMobile ? '105mm' : paper.width} !important;
   background-color: ${resolvedBg} !important;
+  overflow: hidden !important;
 }
 .print-doc-wrapper {
   width: 100%;
@@ -410,7 +411,7 @@ async function renderPdfBuffer(payload) {
           margins: { top: 0, bottom: 0, left: 0, right: 0 },
           pageSize: {
             width: 105 / 25.4,
-            height: Math.min(5000, Math.max(186, Math.ceil((scrollHeight / 96) * 25.4) + 3)) / 25.4,
+            height: Math.min(5000, Math.max(186, Math.ceil((scrollHeight / 96) * 25.4) + 12)) / 25.4,
           },
         }
       : {

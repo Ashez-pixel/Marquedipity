@@ -56,17 +56,9 @@
   font-weight: 800;
   color: #111111;
   padding-top: 6pt;
-  margin-top: 1.55em;
-  border-top: 2.2pt solid #111111;
+  margin-top: 1.9em;
+  border-top: 1.8pt solid #111111;
   letter-spacing: -0.01em;
-}
-
-.pdf-document[data-theme='swiss-editorial'] h2::before {
-  content: '■';
-  color: var(--accent-primary);
-  font-size: 0.72em;
-  margin-right: 6pt;
-  vertical-align: 2pt;
 }
 
 .pdf-document[data-theme='swiss-editorial'] h3 {
@@ -135,28 +127,20 @@
 
 .pdf-document[data-theme='swiss-editorial'] .code-block-wrap {
   border-radius: 0;
-  border: 0.8pt solid #111111;
-}
-
-.pdf-document[data-theme='swiss-editorial'] .code-block-header {
-  background: #111111;
-  color: #ffffff;
-  border-bottom: none;
+  border-left: 2pt solid #111111;
 }
 
 .pdf-document[data-theme='swiss-editorial'] .kpi-card {
-  border-radius: 0;
-  border: 0.8pt solid #d4d4d8;
-  border-top: 3pt solid var(--accent-primary);
+  border-top: 2.4pt solid var(--accent-primary);
+  border-bottom: 0.6pt solid #111111;
 }
 
 .pdf-document[data-theme='swiss-editorial'] .kpi-value {
   color: #111111;
+  font-weight: 800;
 }
 
-.pdf-document[data-theme='swiss-editorial'] .gadget-card,
-.pdf-document[data-theme='swiss-editorial'] .gadget-col,
-.pdf-document[data-theme='swiss-editorial'] .mermaid-block {
+.pdf-document[data-theme='swiss-editorial'] .gadget-card {
   border-radius: 0;
   border-color: #d4d4d8;
 }

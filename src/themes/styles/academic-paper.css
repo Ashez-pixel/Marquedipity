@@ -132,10 +132,11 @@
 }
 
 .pdf-document[data-theme='academic-paper'] .callout {
-  border: 0.6pt solid #cbd5e1;
-  border-left: 2.6pt solid var(--callout-color);
-  border-radius: 2px;
+  border: none;
+  border-left: 1.8pt solid var(--callout-color);
+  border-radius: 0;
   text-align: left;
+  background: #f7f8fa;
 }
 
 .pdf-document[data-theme='academic-paper'] .callout-title {

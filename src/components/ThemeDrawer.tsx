@@ -41,9 +41,9 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="theme-drawer" onClick={(e) => e.stopPropagation()} aria-label="风格库">
         <div className="drawer-header">
-          <h2 className="drawer-title">风格库</h2>
-          <button type="button" className="ui-btn ui-btn-ghost" onClick={onClose} aria-label="关闭风格库">
-            <X size={16} />
+          <h2 className="drawer-title">风格</h2>
+          <button type="button" className="ui-btn ui-btn-ghost sidebar-icon-btn" onClick={onClose} aria-label="关闭风格库">
+            <X size={15} />
           </button>
         </div>
 
@@ -71,34 +71,38 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
                       className="swatch-line-title"
                       style={{
                         fontFamily: theme.headerFont,
-                        fontWeight: isFlex ? 260 : theme.id === 'swiss-editorial' ? 800 : 600,
-                        color: theme.id === 'executive-brief' ? '#ffffff' : theme.inkPrimary,
-                        background: theme.id === 'executive-brief' ? theme.accentPrimary : 'transparent',
-                        padding: theme.id === 'executive-brief' ? '3px 6px' : '0',
-                        borderRadius: theme.id === 'executive-brief' ? '3px' : '0',
+                        fontWeight: isFlex ? 280 : theme.id === 'swiss-editorial' ? 800 : 600,
+                        color: theme.id === 'executive-brief' ? theme.accentPrimary : theme.inkPrimary,
+                        borderTop:
+                          theme.id === 'executive-brief'
+                            ? `2.5px solid ${theme.accentPrimary}`
+                            : theme.id === 'vintage-press'
+                              ? `1.5px solid ${theme.inkPrimary}`
+                              : 'none',
+                        paddingTop:
+                          theme.id === 'executive-brief' || theme.id === 'vintage-press' ? '4px' : '0',
                         borderLeft: theme.id === 'swiss-editorial' ? `3px solid ${theme.accentPrimary}` : 'none',
                         paddingLeft: theme.id === 'swiss-editorial' ? '6px' : undefined,
                         borderBottom:
                           theme.id === 'letter-stationery'
                             ? `1px solid ${theme.accentPrimary}`
                             : theme.id === 'vintage-press'
-                              ? `1px solid ${theme.inkPrimary}`
+                              ? `0.8px solid ${theme.inkPrimary}`
                               : 'none',
+                        paddingBottom:
+                          theme.id === 'letter-stationery' || theme.id === 'vintage-press' ? '3px' : '0',
                       }}
                     >
-                      {theme.id === 'google-flex' ? 'Flex 细体' : '排印示例 Aa'}
+                      {theme.id === 'google-flex' ? 'Flex 细体' : '排印示例'}
                     </div>
                     <div className="swatch-bars">
-                      <div className="swatch-bar" style={{ background: theme.accentPrimary, opacity: 0.9, width: '36%' }} />
+                      <div className="swatch-bar" style={{ background: theme.accentPrimary, opacity: 0.72, width: '32%' }} />
                       <div className="swatch-bar" style={{ background: theme.inkPrimary }} />
                       <div className="swatch-bar short" style={{ background: theme.inkMuted }} />
                     </div>
                   </div>
                   <div className="theme-card-meta">
-                    <div className="theme-card-name-row">
-                      <span className="theme-card-name">{theme.name}</span>
-                      <span className="theme-card-cat">{theme.category}</span>
-                    </div>
+                    <div className="theme-card-name">{theme.name}</div>
                     <div className="theme-card-desc">{theme.summary}</div>
                   </div>
                 </button>
@@ -108,7 +112,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
 
           <div className="custom-css-box">
             <div className="setting-label-row">
-              <span>自定义样式（CSS）</span>
+              <span>自定义 CSS</span>
               <div className="toolbar-group">
                 <input
                   ref={fileRef}
@@ -117,17 +121,18 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
                   hidden
                   onChange={handleImportCss}
                 />
-                <button type="button" className="ui-btn" onClick={() => fileRef.current?.click()}>
-                  <Upload size={12} />
-                  <span>导入 CSS</span>
+                <button type="button" className="ui-btn ui-btn-outlined" style={{ height: 24, fontSize: 11.5 }} onClick={() => fileRef.current?.click()}>
+                  <Upload size={11} />
+                  <span>导入</span>
                 </button>
                 <button
                   type="button"
                   className="ui-btn ui-btn-ghost"
+                  style={{ height: 24, fontSize: 11.5 }}
                   disabled={!customCss}
                   onClick={() => onCustomCssChange('')}
                 >
-                  <RotateCcw size={12} />
+                  <RotateCcw size={11} />
                   <span>清空</span>
                 </button>
               </div>
@@ -136,7 +141,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
               className="custom-css-textarea"
               value={customCss}
               onChange={(e) => onCustomCssChange(e.target.value)}
-              placeholder={`.pdf-document {\n  --accent-primary: #1a73e8;\n}`}
+              placeholder={`.pdf-document {\n  --accent-primary: #1d4ed8;\n}`}
               spellCheck={false}
             />
           </div>

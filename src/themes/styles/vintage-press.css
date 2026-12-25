@@ -157,27 +157,21 @@
 
 /* Typewriter dossier code blocks */
 .pdf-document[data-theme='vintage-press'] .code-block-wrap {
-  border: 0.8pt dashed #6e6559;
+  border: none;
+  border-left: 1.6pt dashed #6e6559;
   border-radius: 0;
   background: #ede5d6;
 }
 
-.pdf-document[data-theme='vintage-press'] .code-block-header {
-  background: #e4dac7;
-  border-bottom: 0.6pt dashed #6e6559;
-}
-
-.pdf-document[data-theme='vintage-press'] .kpi-card,
-.pdf-document[data-theme='vintage-press'] .gadget-card,
-.pdf-document[data-theme='vintage-press'] .gadget-col,
-.pdf-document[data-theme='vintage-press'] .mermaid-block {
+.pdf-document[data-theme='vintage-press'] .gadget-card {
   border-radius: 0;
   border-color: #8c8270;
   background: #f2ece0;
 }
 
 .pdf-document[data-theme='vintage-press'] .kpi-card {
-  border-top: 2.5pt solid var(--accent-primary);
+  border-top: 1.8pt solid var(--accent-primary);
+  border-bottom: 0.6pt solid #8c8270;
 }
 
 .pdf-document[data-theme='vintage-press'] hr {

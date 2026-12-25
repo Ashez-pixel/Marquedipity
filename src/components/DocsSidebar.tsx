@@ -1,5 +1,5 @@
 import React from 'react';
-import { FilePlus2, FileText, Trash2, X } from 'lucide-react';
+import { FilePlus2, Trash2, X } from 'lucide-react';
 
 export interface SavedDoc {
   id: string;
@@ -60,13 +60,12 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
       </div>
 
       <div className="sidebar-actions">
-        <button type="button" className="ui-btn ui-btn-primary sidebar-act-btn" onClick={onCreate}>
+        <button type="button" className="ui-btn ui-btn-primary sidebar-act-primary" onClick={onCreate}>
           <FilePlus2 size={13} />
-          <span>新建文稿</span>
+          <span>新建</span>
         </button>
-        <button type="button" className="ui-btn sidebar-act-btn" onClick={onLoadSample}>
-          <FileText size={13} />
-          <span>载入示例</span>
+        <button type="button" className="ui-btn ui-btn-ghost sidebar-act-ghost" onClick={onLoadSample}>
+          示例
         </button>
       </div>
 

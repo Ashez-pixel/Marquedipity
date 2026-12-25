@@ -525,9 +525,10 @@ function createMarkdownInstance(): MarkdownIt {
     }
 
     const label = lang || 'text';
+    const langTag = lang ? `<span class="code-lang">${escapeHtml(lang)}</span>` : '';
     return (
       `<div class="code-block-wrap${isLong ? ' is-long' : ''}">` +
-      `<div class="code-block-header"><span>${escapeHtml(label)}</span><span>${lineCount} 行</span></div>` +
+      langTag +
       `<pre class="code-block" data-lang="${escapeHtml(label)}"><code class="hljs language-${escapeHtml(label)}">${highlighted}</code></pre>` +
       `</div>\n`
     );

@@ -18,27 +18,14 @@ interface PageSettingsPopoverProps {
 
 const FONT_PRESETS: Array<{ value: FontPreset; label: string }> = [
   { value: 'theme', label: '跟随风格' },
-  { value: 'google-flex', label: 'Google Flex 无级' },
-  { value: 'noto-sans-vf', label: '思源黑体可变' },
+  { value: 'google-flex', label: 'Google Sans Flex' },
+  { value: 'noto-sans-vf', label: '思源黑体' },
   { value: 'noto-serif', label: '思源宋体' },
-  { value: 'kai-song', label: '楷宋书卷' },
+  { value: 'kai-song', label: '楷体' },
 ];
 
-const HEADING_WEIGHT_PRESETS = [
-  { label: '极细 200', value: 200 },
-  { label: '细体 300', value: 300 },
-  { label: '常规 400', value: 400 },
-  { label: '半粗 600', value: 600 },
-  { label: '粗体 750', value: 750 },
-];
-
-const BODY_WEIGHT_PRESETS = [
-  { label: '极细 240', value: 240 },
-  { label: '细体 300', value: 300 },
-  { label: '轻常规 350', value: 350 },
-  { label: '常规 400', value: 400 },
-  { label: '中等 500', value: 500 },
-];
+const HEADING_WEIGHTS = [200, 300, 400, 600, 750];
+const BODY_WEIGHTS = [240, 300, 360, 400, 500];
 
 const PAPER_OPTIONS: PaperSize[] = ['A4', 'B5', 'Letter'];
 const MARGIN_OPTIONS: Array<{ value: MarginPreset; label: string }> = [
@@ -70,21 +57,21 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
   const bodySliderVal = settings.bodyWeight ?? (activeTheme.defaults?.bodyWeight ?? 400);
 
   return (
-    <div className="settings-popover" role="dialog" aria-label="排版与字重设置">
+    <div className="settings-popover" role="dialog" aria-label="排版设置">
       <div className="popover-tabs">
         <button
           type="button"
           className={`popover-tab${tab === 'font' ? ' is-active' : ''}`}
           onClick={() => setTab('font')}
         >
-          字体与字重
+          字体
         </button>
         <button
           type="button"
           className={`popover-tab${tab === 'page' ? ' is-active' : ''}`}
           onClick={() => setTab('page')}
         >
-          页面与开关
+          页面
         </button>
       </div>
 
@@ -92,10 +79,15 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
         <div className="popover-body">
           <div className="setting-row">
             <div className="setting-label-row">
-              <span>字体方案</span>
-              <button type="button" className="ui-btn ui-btn-ghost" style={{ height: 22, padding: '0 6px', fontSize: 11 }} onClick={onResetTypography}>
+              <span>字体</span>
+              <button
+                type="button"
+                className="ui-btn ui-btn-ghost"
+                style={{ height: 22, padding: '0 5px', fontSize: 11 }}
+                onClick={onResetTypography}
+              >
                 <RotateCcw size={11} />
-                <span>恢复默认</span>
+                <span>重置</span>
               </button>
             </div>
             <div className="chip-grid">
@@ -114,7 +106,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
 
           <div className="setting-row">
             <div className="setting-label-row">
-              <span>标题字重（无级）</span>
+              <span>标题字重</span>
               <span className="setting-val">{headingDisplay}</span>
             </div>
             <input
@@ -127,14 +119,14 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
               onChange={(e) => onChange({ headingWeight: Number(e.target.value) })}
             />
             <div className="chip-grid">
-              {HEADING_WEIGHT_PRESETS.map((p) => (
+              {HEADING_WEIGHTS.map((w) => (
                 <button
-                  key={p.value}
+                  key={w}
                   type="button"
-                  className={`chip-btn${settings.headingWeight === p.value ? ' is-active' : ''}`}
-                  onClick={() => onChange({ headingWeight: p.value })}
+                  className={`chip-btn${settings.headingWeight === w ? ' is-active' : ''}`}
+                  onClick={() => onChange({ headingWeight: w })}
                 >
-                  {p.label}
+                  {w}
                 </button>
               ))}
             </div>
@@ -142,7 +134,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
 
           <div className="setting-row">
             <div className="setting-label-row">
-              <span>正文字重（无级）</span>
+              <span>正文字重</span>
               <span className="setting-val">{bodyDisplay}</span>
             </div>
             <input
@@ -155,14 +147,14 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
               onChange={(e) => onChange({ bodyWeight: Number(e.target.value) })}
             />
             <div className="chip-grid">
-              {BODY_WEIGHT_PRESETS.map((p) => (
+              {BODY_WEIGHTS.map((w) => (
                 <button
-                  key={p.value}
+                  key={w}
                   type="button"
-                  className={`chip-btn${settings.bodyWeight === p.value ? ' is-active' : ''}`}
-                  onClick={() => onChange({ bodyWeight: p.value })}
+                  className={`chip-btn${settings.bodyWeight === w ? ' is-active' : ''}`}
+                  onClick={() => onChange({ bodyWeight: w })}
                 >
-                  {p.label}
+                  {w}
                 </button>
               ))}
             </div>
@@ -170,7 +162,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
 
           <div className="setting-row">
             <div className="setting-label-row">
-              <span>字形圆润度（ROND）</span>
+              <span>字形圆角</span>
               <span className="setting-val">{settings.fontRound}</span>
             </div>
             <input
@@ -186,7 +178,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
 
           <div className="setting-row">
             <div className="setting-label-row">
-              <span>字号缩放</span>
+              <span>字号</span>
               <span className="setting-val">{Math.round(settings.fontScale * 100)}%</span>
             </div>
             <input
@@ -206,7 +198,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
             <>
               <div className="setting-row">
                 <div className="setting-label-row">
-                  <span>纸张尺寸</span>
+                  <span>纸张</span>
                 </div>
                 <div className="chip-grid">
                   {PAPER_OPTIONS.map((p) => (
@@ -264,7 +256,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
 
           <div className="setting-row">
             <div className="setting-label-row">
-              <span>排印选项</span>
+              <span>细节</span>
             </div>
             <div className="toggle-grid">
               <label className="switch-item">
@@ -273,7 +265,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
                   checked={settings.inkSaver}
                   onChange={(e) => onChange({ inkSaver: e.target.checked })}
                 />
-                <span>省墨白底</span>
+                <span>白底省墨</span>
               </label>
               <label className="switch-item">
                 <input
@@ -281,7 +273,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
                   checked={settings.showHeaderFooter}
                   onChange={(e) => onChange({ showHeaderFooter: e.target.checked })}
                 />
-                <span>页眉页脚</span>
+                <span>页眉页码</span>
               </label>
               <label className="switch-item">
                 <input
@@ -330,7 +322,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
                     checked={settings.twoColumn}
                     onChange={(e) => onChange({ twoColumn: e.target.checked })}
                   />
-                  <span>双栏排布</span>
+                  <span>双栏</span>
                 </label>
               )}
             </div>

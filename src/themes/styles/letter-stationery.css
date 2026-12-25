@@ -83,16 +83,9 @@
   font-size: 13.8pt;
   font-weight: 600;
   color: var(--accent-secondary);
-  margin-top: 1.45em;
-  padding-bottom: 2pt;
+  margin-top: 1.85em;
+  padding-bottom: 2.5pt;
   border-bottom: 0.6pt dotted var(--rule-color);
-}
-
-.pdf-document[data-theme='letter-stationery'] h2::before {
-  content: '❖ ';
-  color: var(--accent-primary);
-  font-size: 0.8em;
-  vertical-align: 1pt;
 }
 
 .pdf-document[data-theme='letter-stationery'] h3 {
@@ -160,14 +153,12 @@
 }
 
 .pdf-document[data-theme='letter-stationery'] .kpi-card {
-  background: #f6f1e6;
-  border-color: var(--rule-color);
+  background: transparent;
   border-top-color: var(--accent-primary);
+  border-bottom-color: var(--rule-color);
 }
 
-.pdf-document[data-theme='letter-stationery'] .gadget-card,
-.pdf-document[data-theme='letter-stationery'] .gadget-col,
-.pdf-document[data-theme='letter-stationery'] .mermaid-block {
-  background: #f6f1e6;
+.pdf-document[data-theme='letter-stationery'] .gadget-card {
+  background: #f5efe2;
   border-color: var(--rule-color);
 }

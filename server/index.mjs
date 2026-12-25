@@ -303,6 +303,7 @@ html, body {
   padding: 0 !important;
   width: ${isMobile ? '105mm' : paper.width} !important;
   background-color: ${resolvedBg} !important;
+  overflow: hidden !important;
 }
 
 .print-doc-wrapper {
@@ -522,7 +523,7 @@ async function handleExportPdf(req, res) {
 
     let pdfBuffer;
     if (isMobileLong) {
-      const heightMm = Math.min(5000, Math.max(186, Math.ceil((scrollHeight / 96) * 25.4) + 3));
+      const heightMm = Math.min(5000, Math.max(186, Math.ceil((scrollHeight / 96) * 25.4) + 12));
       pdfBuffer = await page.pdf({
         width: '105mm',
         height: `${heightMm}mm`,
