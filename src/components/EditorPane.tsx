@@ -81,10 +81,14 @@ interface EditorPaneProps {
   onChange: (next: string) => void;
   smartPaste: boolean;
   onToggleSmartPaste: (enabled: boolean) => void;
+  syncScroll: boolean;
+  onToggleSyncScroll: (enabled: boolean) => void;
+  onEditorScrollRatio?: (ratio: number) => void;
   viewMode: WorkspaceView;
   onViewModeChange: (mode: WorkspaceView) => void;
   hidden: boolean;
   fullWidth: boolean;
+  widthPercent: number;
   onNotify: (msg: string, actionLabel?: string, onAction?: () => void) => void;
 }
 
@@ -93,10 +97,14 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   onChange,
   smartPaste,
   onToggleSmartPaste,
+  syncScroll,
+  onToggleSyncScroll,
+  onEditorScrollRatio,
   viewMode,
   onViewModeChange,
   hidden,
   fullWidth,
+  widthPercent,
   onNotify,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -168,6 +176,14 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     }
   };
 
+  const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
+    if (!syncScroll || !onEditorScrollRatio) return;
+    const el = e.currentTarget;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    if (maxScroll <= 0) return;
+    onEditorScrollRatio(el.scrollTop / maxScroll);
+  };
+
   const handlePasteButton = async () => {
     try {
       const text = await navigator.clipboard.readText();
@@ -199,6 +215,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
   return (
     <section
       className={`editor-pane${hidden ? ' is-hidden' : ''}${fullWidth ? ' is-full' : ''}${dragging ? ' is-dragging' : ''}`}
+      style={!hidden && !fullWidth ? { width: `${widthPercent}%` } : undefined}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -303,6 +320,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
         onChange={(e) => onChange(e.target.value)}
         onPaste={handlePaste}
         onKeyDown={handleKeyDown}
+        onScroll={handleScroll}
         placeholder="粘贴 Markdown 或拖入 .md 文件"
         spellCheck={false}
       />
@@ -310,16 +328,28 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       <div className="editor-footer">
         <div className="footer-stats">
           <span>{charCount} 字</span>
-          <span>约 {readingMinutes} 分钟读完</span>
+          <span>约 {readingMinutes} 分钟</span>
         </div>
-        <label className="inline-toggle">
-          <input
-            type="checkbox"
-            checked={smartPaste}
-            onChange={(e) => onToggleSmartPaste(e.target.checked)}
-          />
-          <span>智能还原粘贴</span>
-        </label>
+        <div className="footer-stats">
+          {viewMode === 'split' && (
+            <label className="inline-toggle">
+              <input
+                type="checkbox"
+                checked={syncScroll}
+                onChange={(e) => onToggleSyncScroll(e.target.checked)}
+              />
+              <span>同步滚动</span>
+            </label>
+          )}
+          <label className="inline-toggle">
+            <input
+              type="checkbox"
+              checked={smartPaste}
+              onChange={(e) => onToggleSmartPaste(e.target.checked)}
+            />
+            <span>智能还原粘贴</span>
+          </label>
+        </div>
       </div>
     </section>
   );

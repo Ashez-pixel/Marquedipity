@@ -205,7 +205,7 @@ function resolveLayoutMode(raw) {
   return 'desktop';
 }
 
-function buildStandaloneHtml(payload) {
+function buildStandaloneHtml(payload, options = {}) {
   const {
     html = '',
     baseCss = '',
@@ -222,7 +222,7 @@ function buildStandaloneHtml(payload) {
 
   const layoutMode = resolveLayoutMode(pageSettings.layoutMode);
   const isMobile = layoutMode !== 'desktop';
-  const isMobileLong = layoutMode === 'mobile-long';
+  const isContinuous = Boolean(options.continuous) || layoutMode === 'mobile-long';
   const paperKey = PAPER_DIMS[pageSettings.paperSize] ? pageSettings.paperSize : 'A4';
   const paper = PAPER_DIMS[paperKey];
   const margin = isMobile
@@ -286,7 +286,7 @@ function buildStandaloneHtml(payload) {
   const pageWidth = isMobile ? '105mm' : paper.width;
   const pageHeight = isMobile ? '186mm' : paper.height;
 
-  const printPageCss = isMobileLong
+  const printPageCss = isContinuous
     ? `
 @page {
   margin: 0;
@@ -301,14 +301,14 @@ function buildStandaloneHtml(payload) {
 html, body {
   margin: 0 !important;
   padding: 0 !important;
-  width: 105mm !important;
+  width: ${isMobile ? '105mm' : paper.width} !important;
   background-color: ${resolvedBg} !important;
 }
 
 .print-doc-wrapper {
   width: 100%;
   box-sizing: border-box;
-  padding: 11mm 9mm 14mm 9mm;
+  padding: ${margin.top}mm ${margin.right}mm ${margin.bottom + 2}mm ${margin.left}mm;
   font-size: ${fontScale}em;
 }
 
@@ -568,6 +568,70 @@ async function handleExportPdf(req, res) {
   }
 }
 
+async function handleExportPng(req, res) {
+  let payload;
+  try {
+    payload = await readJsonBody(req);
+  } catch (err) {
+    sendJson(res, 400, { error: err.message });
+    return;
+  }
+
+  let page;
+  try {
+    const layoutMode = resolveLayoutMode(payload?.pageSettings?.layoutMode);
+    const isMobile = layoutMode !== 'desktop';
+    const paperKey = PAPER_DIMS[payload?.pageSettings?.paperSize]
+      ? payload.pageSettings.paperSize
+      : 'A4';
+    const pxWidth = isMobile ? 397 : PAPER_DIMS[paperKey].pxWidth;
+
+    const standalone = buildStandaloneHtml(payload, { continuous: true });
+    const token = storeRenderHtml(standalone);
+    const browser = await getBrowser();
+    page = await browser.newPage();
+
+    await page.setViewport({ width: pxWidth, height: 900, deviceScaleFactor: 2 });
+    const renderUrl = `http://${HOST}:${PORT}/__render/${token}`;
+    await page.goto(renderUrl, { waitUntil: 'networkidle0', timeout: 30_000 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      document.querySelectorAll('details').forEach((d) => { d.open = true; });
+      document.querySelectorAll('.katex-display').forEach((wrap) => {
+        const k = wrap.querySelector('.katex');
+        if (!k) return;
+        k.style.fontSize = '';
+        const available = wrap.clientWidth - 4;
+        if (available > 0 && k.scrollWidth > available) {
+          k.style.fontSize = `${Math.max(0.5, (available / k.scrollWidth) * 0.96)}em`;
+        }
+      });
+    });
+
+    const pngBuffer = await page.screenshot({ type: 'png', fullPage: true });
+    renderStore.delete(token);
+
+    const suffix = isMobile ? '-手机长图' : '-长图';
+    const safeName = `${sanitizeFilename(payload.title || 'Marquedipity')}${suffix}`;
+    const asciiFallback = safeName.replace(/[^\x20-\x7E]/g, '_') || 'Marquedipity';
+
+    res.writeHead(200, {
+      'Content-Type': 'image/png',
+      'Content-Length': pngBuffer.length,
+      'Content-Disposition': `attachment; filename="${asciiFallback}.png"; filename*=UTF-8''${encodeURIComponent(`${safeName}.png`)}`,
+      'Cache-Control': 'no-store',
+    });
+    res.end(pngBuffer);
+  } catch (err) {
+    console.error('[PNG Export Error]', err);
+    sendJson(res, 500, { error: err?.message || '长图生成失败' });
+  } finally {
+    if (page) {
+      await page.close().catch(() => {});
+    }
+  }
+}
+
 const server = http.createServer((req, res) => {
   const reqUrl = new URL(req.url || '/', `http://${HOST}:${PORT}`);
   const pathname = reqUrl.pathname;
@@ -587,6 +651,11 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/export-pdf' && req.method === 'POST') {
     handleExportPdf(req, res);
+    return;
+  }
+
+  if (pathname === '/api/export-png' && req.method === 'POST') {
+    handleExportPng(req, res);
     return;
   }
 

@@ -2,15 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   Download,
-  FileText,
+  ImageDown,
   Layers,
   Loader2,
   Monitor,
+  Moon,
   Palette,
+  PanelLeft,
   Printer,
+  ScrollText,
   SlidersHorizontal,
   Smartphone,
-  ScrollText,
+  Sun,
 } from 'lucide-react';
 import type { LayoutMode, PageSettings, PdfTheme } from '../themes/types';
 import { PageSettingsPopover } from './PageSettingsPopover';
@@ -18,16 +21,17 @@ import { PageSettingsPopover } from './PageSettingsPopover';
 interface TopBarProps {
   title: string;
   onTitleChange: (next: string) => void;
-  themes: PdfTheme[];
   activeTheme: PdfTheme;
-  onSelectTheme: (theme: PdfTheme) => void;
   pageSettings: PageSettings;
   onUpdateSettings: (patch: Partial<PageSettings>) => void;
   onResetTypography: () => void;
   onOpenThemeDrawer: () => void;
-  onLoadSample: () => void;
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  studioTheme: 'light' | 'dark';
+  onToggleStudioTheme: () => void;
   onPrint: () => void;
-  onExport: (mode?: LayoutMode | 'both') => void;
+  onExport: (mode?: LayoutMode | 'both' | 'png') => void;
   exporting: boolean;
   exportLabel: string;
 }
@@ -35,14 +39,15 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({
   title,
   onTitleChange,
-  themes,
   activeTheme,
-  onSelectTheme,
   pageSettings,
   onUpdateSettings,
   onResetTypography,
   onOpenThemeDrawer,
-  onLoadSample,
+  sidebarOpen,
+  onToggleSidebar,
+  studioTheme,
+  onToggleStudioTheme,
   onPrint,
   onExport,
   exporting,
@@ -66,11 +71,18 @@ export const TopBar: React.FC<TopBarProps> = ({
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
 
-  const quickThemes = themes.slice(0, 5);
-
   return (
     <header className="topbar">
       <div className="topbar-left">
+        <button
+          type="button"
+          className={`ui-btn ui-btn-ghost${sidebarOpen ? ' is-active' : ''}`}
+          onClick={onToggleSidebar}
+          aria-label="切换文稿栏"
+        >
+          <PanelLeft size={15} />
+          <span>文稿</span>
+        </button>
         <div className="brand-mark">
           <span className="brand-seal">M</span>
           <span>Marquedipity</span>
@@ -83,38 +95,25 @@ export const TopBar: React.FC<TopBarProps> = ({
           placeholder="文档标题"
           aria-label="文档标题"
         />
-        <button className="ui-btn ui-btn-ghost" type="button" onClick={onLoadSample} title="载入内置示例文档">
-          <FileText size={14} />
-          <span>载入示例</span>
-        </button>
       </div>
 
       <div className="topbar-center">
-        <div className="theme-pills" role="group" aria-label="快捷切换风格">
-          {quickThemes.map((theme) => (
-            <button
-              key={theme.id}
-              type="button"
-              className={`theme-pill${theme.id === activeTheme.id ? ' is-active' : ''}`}
-              onClick={() => onSelectTheme(theme)}
-            >
-              <span
-                className="swatch-dot"
-                style={{
-                  background: `linear-gradient(135deg, ${theme.paperBg} 50%, ${theme.accentPrimary} 50%)`,
-                }}
-              />
-              <span>{theme.name}</span>
-            </button>
-          ))}
-        </div>
-        <button className="ui-btn" type="button" onClick={onOpenThemeDrawer}>
-          <Palette size={14} />
-          <span>风格库</span>
+        <button
+          type="button"
+          className="ui-btn theme-trigger"
+          onClick={onOpenThemeDrawer}
+          title="切换或自定义排版风格"
+        >
+          <span
+            className="swatch-dot"
+            style={{
+              background: `linear-gradient(135deg, ${activeTheme.paperBg} 48%, ${activeTheme.accentPrimary} 52%)`,
+            }}
+          />
+          <span>{activeTheme.name}</span>
+          <Palette size={13} className="muted-icon" />
         </button>
-      </div>
 
-      <div className="topbar-right">
         <div className="segmented" role="group" aria-label="输出版式">
           <button
             type="button"
@@ -141,7 +140,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             <span>手机长页</span>
           </button>
         </div>
+      </div>
 
+      <div className="topbar-right">
         <div className="popover-anchor" ref={settingsRef}>
           <button
             type="button"
@@ -161,9 +162,24 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        <button className="ui-btn" type="button" onClick={onPrint} title="调用系统打印">
+        <button
+          type="button"
+          className="ui-btn ui-btn-icon"
+          onClick={onToggleStudioTheme}
+          title={studioTheme === 'dark' ? '切换浅色工作台' : '切换深色工作台'}
+          aria-label={studioTheme === 'dark' ? '切换浅色工作台' : '切换深色工作台'}
+        >
+          {studioTheme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+        </button>
+
+        <button
+          type="button"
+          className="ui-btn ui-btn-icon"
+          onClick={onPrint}
+          title="调用系统打印"
+          aria-label="打印"
+        >
           <Printer size={14} />
-          <span>打印</span>
         </button>
 
         {exporting && (
@@ -204,7 +220,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <Monitor size={13} />
-                  导出电脑版
+                  导出电脑版 PDF
                 </span>
                 <span className="menu-tag">{pageSettings.paperSize}</span>
               </button>
@@ -218,7 +234,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <Smartphone size={13} />
-                  导出手机分页
+                  导出手机分页 PDF
                 </span>
                 <span className="menu-tag">9:16</span>
               </button>
@@ -232,11 +248,10 @@ export const TopBar: React.FC<TopBarProps> = ({
               >
                 <span className="menu-item-left">
                   <ScrollText size={13} />
-                  导出手机长页
+                  导出手机长页 PDF
                 </span>
                 <span className="menu-tag">单页</span>
               </button>
-              <div className="menu-sep" />
               <button
                 type="button"
                 className="menu-item"
@@ -249,6 +264,21 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <Layers size={13} />
                   同时导出电脑和手机版
                 </span>
+              </button>
+              <div className="menu-sep" />
+              <button
+                type="button"
+                className="menu-item"
+                onClick={() => {
+                  setExportMenuOpen(false);
+                  onExport('png');
+                }}
+              >
+                <span className="menu-item-left">
+                  <ImageDown size={13} />
+                  导出高清长图 PNG
+                </span>
+                <span className="menu-tag">2x</span>
               </button>
             </div>
           )}

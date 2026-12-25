@@ -1,10 +1,26 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
-const http = require('node:http');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 
+// Fixed custom origin: bypasses system proxies/firewalls and guarantees persistent localStorage across launches
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'app',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
+  },
+]);
+
+app.commandLine.appendSwitch('disable-gpu-sandbox');
+
+const APP_ORIGIN = 'app://marquedipity';
 const APP_ROOT = app.getAppPath();
 const DIST_DIR = path.join(APP_ROOT, 'dist');
 const KATEX_DIST_DIR = path.join(APP_ROOT, 'node_modules', 'katex', 'dist');
@@ -53,8 +69,6 @@ const MIME_TYPES = {
 };
 
 const renderStore = new Map();
-let serverPort = 0;
-let localServer = null;
 let mainWindow = null;
 
 function storeRenderHtml(html) {
@@ -107,7 +121,7 @@ const MARGIN_PRESETS = {
   generous: { top: 26, right: 24, bottom: 26, left: 24 },
 };
 
-function buildStandaloneHtml(payload) {
+function buildStandaloneHtml(payload, options = {}) {
   const {
     html = '',
     baseCss = '',
@@ -124,7 +138,7 @@ function buildStandaloneHtml(payload) {
 
   const layoutMode = resolveLayoutMode(pageSettings.layoutMode);
   const isMobile = layoutMode !== 'desktop';
-  const isMobileLong = layoutMode === 'mobile-long';
+  const isContinuous = Boolean(options.continuous) || layoutMode === 'mobile-long';
   const paperKey = PAPER_DIMS[pageSettings.paperSize] ? pageSettings.paperSize : 'A4';
   const paper = PAPER_DIMS[paperKey];
   const margin = isMobile
@@ -191,7 +205,7 @@ function buildStandaloneHtml(payload) {
   const pageWidth = isMobile ? '105mm' : paper.width;
   const pageHeight = isMobile ? '186mm' : paper.height;
 
-  const printPageCss = isMobileLong
+  const printPageCss = isContinuous
     ? `
 @page {
   margin: 0;
@@ -204,13 +218,13 @@ function buildStandaloneHtml(payload) {
 html, body {
   margin: 0 !important;
   padding: 0 !important;
-  width: 105mm !important;
+  width: ${isMobile ? '105mm' : paper.width} !important;
   background-color: ${resolvedBg} !important;
 }
 .print-doc-wrapper {
   width: 100%;
   box-sizing: border-box;
-  padding: 11mm 9mm 14mm 9mm;
+  padding: ${margin.top}mm ${margin.right}mm ${margin.bottom + 2}mm ${margin.left}mm;
   font-size: ${fontScale}em;
 }
 .pdf-document {
@@ -322,7 +336,7 @@ html, body {
 <head>
   <meta charset="UTF-8" />
   <title>${escapeHtml(title)}</title>
-  <link rel="stylesheet" href="/katex/katex.min.css" />
+  <link rel="stylesheet" href="${APP_ORIGIN}/katex/katex.min.css" />
   <style>${baseCss}</style>
   <style>${themeCss}</style>
   <style>${printPageCss}</style>
@@ -363,8 +377,7 @@ async function renderPdfBuffer(payload) {
   });
 
   try {
-    const renderUrl = `http://127.0.0.1:${serverPort}/__render/${token}`;
-    await printWin.loadURL(renderUrl);
+    await printWin.loadURL(`${APP_ORIGIN}/__render/${token}`);
 
     const { scrollHeight, loadedFonts } = await printWin.webContents.executeJavaScript(`
       (async () => {
@@ -416,6 +429,78 @@ async function renderPdfBuffer(payload) {
   }
 }
 
+async function renderPngBuffer(payload) {
+  const layoutMode = resolveLayoutMode(payload?.pageSettings?.layoutMode);
+  const isMobile = layoutMode !== 'desktop';
+  const paperKey = PAPER_DIMS[payload?.pageSettings?.paperSize]
+    ? payload.pageSettings.paperSize
+    : 'A4';
+  const pxWidth = isMobile ? 397 : PAPER_DIMS[paperKey].pxWidth;
+
+  const standalone = buildStandaloneHtml(payload, { continuous: true });
+  const token = storeRenderHtml(standalone);
+
+  const imgWin = new BrowserWindow({
+    show: false,
+    width: pxWidth,
+    height: 900,
+    webPreferences: {
+      offscreen: true,
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  try {
+    await imgWin.loadURL(`${APP_ORIGIN}/__render/${token}`);
+
+    const scrollHeight = await imgWin.webContents.executeJavaScript(`
+      (async () => {
+        await document.fonts.ready;
+        document.querySelectorAll('details').forEach((d) => { d.open = true; });
+        document.querySelectorAll('.katex-display').forEach((wrap) => {
+          const k = wrap.querySelector('.katex');
+          if (!k) return;
+          k.style.fontSize = '';
+          const available = wrap.clientWidth - 4;
+          if (available > 0 && k.scrollWidth > available) {
+            const ratio = Math.max(0.5, (available / k.scrollWidth) * 0.96);
+            k.style.fontSize = ratio + 'em';
+          }
+        });
+        return Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      })()
+    `);
+
+    const captureHeight = Math.min(8000, Math.max(300, Math.ceil(scrollHeight)));
+    const scale = 2;
+    imgWin.webContents.setZoomFactor(scale);
+    imgWin.webContents.setFrameRate(10);
+    imgWin.setContentSize(pxWidth * scale, captureHeight * scale);
+    const pngBuf = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('长图渲染超时')), 8000);
+      const onPaint = (_event, _dirty, image) => {
+        if (!image || image.isEmpty()) return;
+        const size = image.getSize();
+        if (size.width >= pxWidth * scale - 20 && size.height >= captureHeight * scale - 20) {
+          clearTimeout(timer);
+          imgWin.webContents.removeListener('paint', onPaint);
+          resolve(image.toPNG());
+        }
+      };
+      imgWin.webContents.on('paint', onPaint);
+      imgWin.webContents.invalidate();
+    });
+    return pngBuf;
+  } finally {
+    renderStore.delete(token);
+    if (!imgWin.isDestroyed()) {
+      imgWin.destroy();
+    }
+  }
+}
+
 function safeJoin(baseDir, urlPath) {
   const decoded = decodeURIComponent(urlPath.split('?')[0]);
   const normalized = path.normalize(decoded).replace(/^(\.\.[/\\])+/, '');
@@ -424,137 +509,85 @@ function safeJoin(baseDir, urlPath) {
   return full;
 }
 
-function serveStaticFile(res, filePath, maxAge = 3600) {
-  if (!filePath || !fs.existsSync(filePath)) return false;
+async function fileResponse(filePath, maxAge = 3600) {
+  if (!filePath || !fs.existsSync(filePath)) return null;
   const stat = fs.statSync(filePath);
-  if (stat.isDirectory()) return false;
+  if (stat.isDirectory()) return null;
   const ext = path.extname(filePath).toLowerCase();
-  res.writeHead(200, {
-    'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-    'Cache-Control': ext === '.html' ? 'no-cache' : `public, max-age=${maxAge}`,
-  });
-  fs.createReadStream(filePath).pipe(res);
-  return true;
-}
-
-function sendJson(res, status, data) {
-  res.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-  });
-  res.end(JSON.stringify(data));
-}
-
-function readJsonBody(req, limitBytes = 25 * 1024 * 1024) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let total = 0;
-    req.on('data', (chunk) => {
-      total += chunk.length;
-      if (total > limitBytes) {
-        req.destroy();
-        reject(new Error('请求体积过大'));
-        return;
-      }
-      chunks.push(chunk);
-    });
-    req.on('end', () => {
-      try {
-        const text = Buffer.concat(chunks).toString('utf8');
-        resolve(text ? JSON.parse(text) : {});
-      } catch {
-        reject(new Error('无效的 JSON 请求体'));
-      }
-    });
-    req.on('error', reject);
+  const data = await fs.promises.readFile(filePath);
+  return new Response(data, {
+    status: 200,
+    headers: {
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      'Cache-Control': ext === '.html' ? 'no-cache' : `public, max-age=${maxAge}`,
+    },
   });
 }
 
-function startInternalServer() {
-  return new Promise((resolve, reject) => {
-    localServer = http.createServer(async (req, res) => {
-      const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
-      const pathname = reqUrl.pathname;
+function registerAppProtocol() {
+  protocol.handle('app', async (request) => {
+    try {
+      const reqUrl = new URL(request.url);
+      const pathname = decodeURIComponent(reqUrl.pathname || '/');
 
-      if (pathname === '/api/health' && req.method === 'GET') {
-        sendJson(res, 200, {
-          ok: true,
-          desktop: true,
-          platform: process.platform,
-          variableFonts: {
-            googleSansFlex: Boolean(resolveLocalFontPath(FONT_FILES[0])),
-            notoSansSc: Boolean(resolveLocalFontPath(FONT_FILES[1])),
+      if (pathname === '/api/health') {
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            desktop: true,
+            platform: process.platform,
+            variableFonts: {
+              googleSansFlex: Boolean(resolveLocalFontPath(FONT_FILES[0])),
+              notoSansSc: Boolean(resolveLocalFontPath(FONT_FILES[1])),
+            },
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            },
           },
-        });
-        return;
+        );
       }
 
-      if (pathname === '/api/export-pdf' && req.method === 'POST') {
-        try {
-          const payload = await readJsonBody(req);
-          const { buffer } = await renderPdfBuffer(payload);
-          const layoutMode = resolveLayoutMode(payload?.pageSettings?.layoutMode);
-          const safeName = `${sanitizeFilename(payload.title || 'Marquedipity')}${getLayoutSuffix(layoutMode)}`;
-          const asciiFallback = safeName.replace(/[^\x20-\x7E]/g, '_') || 'Marquedipity';
-          res.writeHead(200, {
-            'Content-Type': 'application/pdf',
-            'Content-Length': buffer.length,
-            'Content-Disposition': `attachment; filename="${asciiFallback}.pdf"; filename*=UTF-8''${encodeURIComponent(`${safeName}.pdf`)}`,
-            'Cache-Control': 'no-store',
-          });
-          res.end(buffer);
-        } catch (err) {
-          sendJson(res, 500, { error: err?.message || 'PDF 生成失败' });
-        }
-        return;
-      }
-
-      if (pathname.startsWith('/__render/') && req.method === 'GET') {
+      if (pathname.startsWith('/__render/')) {
         const token = pathname.slice('/__render/'.length);
         const entry = renderStore.get(token);
         if (!entry) {
-          res.writeHead(404);
-          res.end('Render token expired');
-          return;
+          return new Response('Render token expired', { status: 404 });
         }
-        res.writeHead(200, {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store',
+        return new Response(entry.html, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+          },
         });
-        res.end(entry.html);
-        return;
       }
 
       if (pathname.startsWith('/katex/')) {
         const filePath = safeJoin(KATEX_DIST_DIR, pathname.slice('/katex/'.length));
-        if (serveStaticFile(res, filePath)) return;
-        res.writeHead(404);
-        res.end('Not found');
-        return;
+        const res = await fileResponse(filePath, 86400);
+        return res || new Response('Not found', { status: 404 });
       }
 
       if (pathname.startsWith('/local-fonts/')) {
-        const name = decodeURIComponent(pathname.slice('/local-fonts/'.length));
+        const name = pathname.slice('/local-fonts/'.length);
         const fontPath = resolveLocalFontPath(name);
-        if (fontPath && serveStaticFile(res, fontPath, 86400)) return;
-        res.writeHead(404);
-        res.end('Font not found');
-        return;
+        const res = await fileResponse(fontPath, 86400);
+        return res || new Response('Font not found', { status: 404 });
       }
 
       const filePath = safeJoin(DIST_DIR, pathname === '/' ? 'index.html' : pathname);
-      if (serveStaticFile(res, filePath)) return;
-      if (serveStaticFile(res, path.join(DIST_DIR, 'index.html'))) return;
+      const res = await fileResponse(filePath);
+      if (res) return res;
 
-      res.writeHead(404);
-      res.end('Not found');
-    });
-
-    localServer.on('error', reject);
-    localServer.listen(0, '127.0.0.1', () => {
-      serverPort = localServer.address().port;
-      resolve(serverPort);
-    });
+      const fallback = await fileResponse(path.join(DIST_DIR, 'index.html'));
+      return fallback || new Response('Not found', { status: 404 });
+    } catch (err) {
+      return new Response(String(err?.message || err), { status: 500 });
+    }
   });
 }
 
@@ -670,6 +703,31 @@ function registerIpc() {
     };
   });
 
+  ipcMain.handle('marquedipity:save-png', async (_event, payload) => {
+    const layoutMode = resolveLayoutMode(payload?.pageSettings?.layoutMode);
+    const suffix = layoutMode !== 'desktop' ? '-手机长图' : '-长图';
+    const defaultName = `${sanitizeFilename(payload?.title || 'Marquedipity')}${suffix}.png`;
+
+    const win = BrowserWindow.getFocusedWindow() || mainWindow;
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: '导出高清长图 PNG',
+      defaultPath: path.join(app.getPath('documents'), defaultName),
+      filters: [{ name: 'PNG 图片', extensions: ['png'] }],
+    });
+
+    if (canceled || !filePath) {
+      return { canceled: true };
+    }
+
+    const buffer = await renderPngBuffer(payload);
+    fs.writeFileSync(filePath, buffer);
+    return {
+      canceled: false,
+      filePath,
+      fileName: path.basename(filePath),
+    };
+  });
+
   ipcMain.handle('marquedipity:show-in-folder', async (_event, targetPath) => {
     if (targetPath && fs.existsSync(targetPath)) {
       shell.showItemInFolder(targetPath);
@@ -701,7 +759,7 @@ function createMainWindow() {
     },
   });
 
-  mainWindow.loadURL(`http://127.0.0.1:${serverPort}/`);
+  mainWindow.loadURL(`${APP_ORIGIN}/`);
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -718,17 +776,17 @@ async function runSmokeTest(outDir) {
   const fontFaceCss = `
     @font-face {
       font-family: 'Google Sans Flex VF';
-      src: url('/local-fonts/GoogleSansFlex-VariableFont_ROND,opsz,slnt,wdth,wght.ttf') format('truetype');
+      src: url('${APP_ORIGIN}/local-fonts/GoogleSansFlex-VariableFont_ROND,opsz,slnt,wdth,wght.ttf') format('truetype');
       font-weight: 100 1000;
     }
     @font-face {
       font-family: 'Noto Sans SC VF';
-      src: url('/local-fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+      src: url('${APP_ORIGIN}/local-fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
       font-weight: 100 900;
     }
   `;
   const sampleHtml = `
-    <h1 style="font-family:'Google Sans Flex VF','Noto Sans SC VF',sans-serif;font-weight:260;">Marquedipity Desktop Smoke Test 排版验证</h1>
+    <h1 style="font-family:'Google Sans Flex VF','Noto Sans SC VF',sans-serif;font-weight:260;">Marquedipity 排版验证</h1>
     <p style="font-family:'Google Sans Flex VF','Noto Sans SC VF',sans-serif;font-weight:340;">这是一段用于验证打包后独立桌面端 PDF 渲染、可变细体字体与电脑/手机双版式导出的测试正文。</p>
     <p>${'持续阅读段落验证。'.repeat(45)}</p>
     <p>${'第二段用于确保手机分页模式会生成多页而手机长页保持单页连续输出。'.repeat(35)}</p>
@@ -770,11 +828,40 @@ async function runSmokeTest(outDir) {
     });
   }
 
+  const pngBuffer = await renderPngBuffer({
+    html: sampleHtml,
+    baseCss: fontFaceCss,
+    themeCss: '',
+    customCss: '',
+    title: 'marquedipity-smoke-mobile',
+    themeId: 'google-flex',
+    paperBg: '#FBF8F1',
+    pageSettings: {
+      layoutMode: 'mobile-long',
+      paperSize: 'A4',
+      marginPreset: 'normal',
+      fontScale: 1,
+      fontPreset: 'google-flex',
+      headingWeight: 260,
+      bodyWeight: 340,
+      fontRound: 15,
+    },
+  });
+  const pngPath = path.join(outDir, 'marquedipity-smoke-mobile.png');
+  fs.writeFileSync(pngPath, pngBuffer);
+  const pngSig = pngBuffer.subarray(0, 4).toString('hex');
+  results.push({
+    mode: 'mobile-png',
+    outPath: pngPath,
+    isPng: pngSig === '89504e47',
+    size: pngBuffer.length,
+  });
+
   console.log(JSON.stringify({ ok: true, results }, null, 2));
 }
 
 app.whenReady().then(async () => {
-  await startInternalServer();
+  registerAppProtocol();
 
   const smokeArg = process.argv.find((a) => a.startsWith('--smoke-test='));
   if (smokeArg) {
@@ -800,11 +887,10 @@ app.whenReady().then(async () => {
   });
 });
 
+const isSmokeTest = process.argv.some((a) => a.startsWith('--smoke-test='));
+
 app.on('window-all-closed', () => {
-  if (localServer) {
-    localServer.close();
-    localServer = null;
-  }
+  if (isSmokeTest) return;
   if (process.platform !== 'darwin') {
     app.quit();
   }

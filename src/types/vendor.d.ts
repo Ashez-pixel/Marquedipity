@@ -29,6 +29,7 @@ interface MarquedipityDesktopBridge {
   platform: string;
   savePdf: (payload: Record<string, unknown>) => Promise<MarquedipityDesktopSaveResult>;
   saveBothPdfs: (payload: Record<string, unknown>) => Promise<MarquedipityDesktopSaveBothResult>;
+  savePng: (payload: Record<string, unknown>) => Promise<MarquedipityDesktopSaveResult>;
   showInFolder: (targetPath: string) => Promise<void>;
 }
 

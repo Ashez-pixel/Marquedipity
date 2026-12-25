@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Columns2, Eye, PenLine } from 'lucide-react';
-import type { PageSettings, PdfTheme } from '../themes/types';
+import type { FooterStyle, PageSettings, PdfTheme } from '../themes/types';
 import { renderMermaidInContainer } from '../engine/mermaidRenderer';
 
 export type WorkspaceView = 'split' | 'editor' | 'preview';
 
 interface PreviewPaneProps {
+  title: string;
   html: string;
   theme: PdfTheme;
   customCss: string;
@@ -14,6 +15,7 @@ interface PreviewPaneProps {
   onViewModeChange: (mode: WorkspaceView) => void;
   hidden: boolean;
   articleRef: React.RefObject<HTMLElement>;
+  scrollContainerRef: React.RefObject<HTMLDivElement>;
 }
 
 const PAPER_PX_WIDTH = {
@@ -22,13 +24,37 @@ const PAPER_PX_WIDTH = {
   Letter: 816,
 };
 
+const PAPER_PX_HEIGHT = {
+  A4: 1123,
+  B5: 945,
+  Letter: 1056,
+};
+
+const MOBILE_PAGE_HEIGHT_PX = 703; // 186mm at 96dpi
+
 const MARGIN_PAD = {
   compact: '14mm 14mm 15mm 14mm',
   normal: '20mm 18mm 20mm 18mm',
   generous: '26mm 24mm 26mm 24mm',
 };
 
+function formatPreviewFooter(pageNum: number, totalPages: number, style: FooterStyle): string {
+  switch (style) {
+    case 'of':
+      return `${pageNum} / ${totalPages}`;
+    case 'plain':
+      return `${pageNum}`;
+    case 'folio':
+      return `FOLIO ${pageNum}`;
+    case 'ornament':
+      return `· ${pageNum} ·`;
+    default:
+      return `— ${pageNum} —`;
+  }
+}
+
 export const PreviewPane: React.FC<PreviewPaneProps> = ({
+  title,
   html,
   theme,
   customCss,
@@ -37,23 +63,39 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   onViewModeChange,
   hidden,
   articleRef,
+  scrollContainerRef,
 }) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<number | 'fit'>('fit');
   const [containerWidth, setContainerWidth] = useState<number>(760);
+  const [sheetHeight, setSheetHeight] = useState<number>(PAPER_PX_HEIGHT.A4);
 
   const isMobile = settings.layoutMode !== 'desktop';
+  const isMobileLong = settings.layoutMode === 'mobile-long';
   const baseWidth = isMobile ? 397 : PAPER_PX_WIDTH[settings.paperSize];
+  const singlePageHeight = isMobile ? MOBILE_PAGE_HEIGHT_PX : PAPER_PX_HEIGHT[settings.paperSize];
 
   useEffect(() => {
-    const el = scrollRef.current;
+    const el = scrollContainerRef.current;
     if (!el) return;
-    const measure = () => setContainerWidth(Math.max(320, el.clientWidth - 48));
+    const measure = () => setContainerWidth(Math.max(300, el.clientWidth - 48));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [scrollContainerRef]);
+
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const updateHeight = () => {
+      setSheetHeight(Math.max(100, sheet.scrollHeight));
+    };
+    updateHeight();
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(sheet);
+    return () => ro.disconnect();
+  }, [html, theme, settings.layoutMode, settings.fontScale, settings.paperSize, settings.marginPreset]);
 
   useEffect(() => {
     const article = articleRef.current;
@@ -73,6 +115,9 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           k.style.fontSize = `${Math.max(0.55, (avail / k.scrollWidth) * 0.96)}em`;
         }
       });
+      if (sheetRef.current) {
+        setSheetHeight(Math.max(100, sheetRef.current.scrollHeight));
+      }
     })();
 
     return () => {
@@ -83,6 +128,22 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   const scale = zoom === 'fit' ? Math.min(1, containerWidth / baseWidth) : zoom;
   const resolvedPaperBg = settings.inkSaver ? '#FFFFFF' : theme.paperBg;
   const paddingCss = isMobile ? '11mm 9mm 12mm 9mm' : MARGIN_PAD[settings.marginPreset];
+
+  const pageCount = isMobileLong ? 1 : Math.max(1, Math.ceil((sheetHeight - 16) / singlePageHeight));
+  const pageBreaks: number[] = [];
+  if (!isMobileLong && pageCount > 1) {
+    for (let i = 1; i < pageCount; i++) {
+      pageBreaks.push(i * singlePageHeight);
+    }
+  }
+
+  const approxLongMm = Math.round((sheetHeight / 96) * 25.4);
+  const formatLabel =
+    settings.layoutMode === 'mobile-paged'
+      ? `手机分页 · 约 ${pageCount} 页`
+      : settings.layoutMode === 'mobile-long'
+        ? `手机长页 · 1 页 · ${approxLongMm}mm`
+        : `${settings.paperSize} · 约 ${pageCount} 页`;
 
   const strongWeight =
     settings.bodyWeight !== null ? Math.min(900, settings.bodyWeight + 220) : undefined;
@@ -97,16 +158,10 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
     backgroundColor: 'transparent',
   } as React.CSSProperties;
 
-  const formatLabel =
-    settings.layoutMode === 'mobile-paged'
-      ? '105 × 186mm · 手机分页'
-      : settings.layoutMode === 'mobile-long'
-        ? '105mm · 手机连续长页'
-        : `${settings.paperSize} · 电脑版`;
+  const scaledHeightReserve = scale < 1 ? `${Math.round(sheetHeight * scale)}px` : undefined;
 
   return (
     <section className={`preview-pane${hidden ? ' is-hidden' : ''}`} aria-label="PDF 预览">
-      {/* Inject active theme CSS and custom overrides */}
       <style>{theme.css}</style>
       {customCss && <style>{customCss}</style>}
 
@@ -157,42 +212,98 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
         </div>
       </div>
 
-      <div className="preview-scroll" ref={scrollRef}>
+      <div className="preview-scroll" ref={scrollContainerRef}>
         <div
-          className="paper-scale-wrap"
+          className="paper-viewport-slot"
           style={{
-            width: `${baseWidth}px`,
-            transform: scale < 1 ? `scale(${scale})` : 'none',
-            marginBottom: scale < 1 ? `-${(1 - scale) * 200}px` : 0,
+            width: `${Math.round(baseWidth * scale)}px`,
+            height: scaledHeightReserve,
           }}
         >
           <div
-            className={`paper-sheet${isMobile ? ' is-mobile' : ''}${settings.layoutMode === 'mobile-paged' ? ' is-mobile-paged' : ''}`}
-            style={
-              {
-                '--paper-bg': resolvedPaperBg,
-                width: `${baseWidth}px`,
-              } as React.CSSProperties
-            }
+            className="paper-scale-wrap"
+            style={{
+              width: `${baseWidth}px`,
+              transform: scale < 1 ? `scale(${scale})` : 'none',
+            }}
           >
-            <div className="paper-sheet-inner" style={{ padding: paddingCss }}>
-              <article
-                ref={articleRef}
-                className="pdf-document"
-                data-theme={theme.id}
-                data-layout={isMobile ? 'mobile' : 'desktop'}
-                data-font-preset={settings.fontPreset}
-                data-custom-heading-weight={settings.headingWeight !== null ? 'true' : 'false'}
-                data-custom-body-weight={settings.bodyWeight !== null ? 'true' : 'false'}
-                data-custom-round={settings.fontRound > 0 ? 'true' : 'false'}
-                data-numbered-headings={settings.numberedHeadings ? 'true' : 'false'}
-                data-drop-cap={settings.dropCap ? 'true' : 'false'}
-                data-cjk-indent={settings.cjkIndent ? 'true' : 'false'}
-                data-lined={settings.linedPaper ? 'true' : 'false'}
-                data-ink-saver={settings.inkSaver ? 'true' : 'false'}
-                data-two-col={!isMobile && settings.twoColumn ? 'true' : 'false'}
-                style={docStyle}
-              />
+            <div
+              ref={sheetRef}
+              className={`paper-sheet${isMobile ? ' is-mobile' : ''}`}
+              style={
+                {
+                  '--paper-bg': resolvedPaperBg,
+                  width: `${baseWidth}px`,
+                  minHeight: isMobileLong ? '400px' : `${singlePageHeight}px`,
+                } as React.CSSProperties
+              }
+            >
+              {settings.showHeaderFooter && !isMobileLong && settings.showTitleHeader && (
+                <div
+                  className="preview-running-header"
+                  style={{
+                    color: theme.inkMuted,
+                    borderBottomColor: theme.ruleColor,
+                    fontFamily: theme.headerFont,
+                    paddingLeft: isMobile ? '9mm' : undefined,
+                    paddingRight: isMobile ? '9mm' : undefined,
+                  }}
+                >
+                  <span>{title}</span>
+                </div>
+              )}
+
+              <div className="paper-sheet-inner" style={{ padding: paddingCss }}>
+                <article
+                  ref={articleRef}
+                  className="pdf-document"
+                  data-theme={theme.id}
+                  data-layout={isMobile ? 'mobile' : 'desktop'}
+                  data-font-preset={settings.fontPreset}
+                  data-custom-heading-weight={settings.headingWeight !== null ? 'true' : 'false'}
+                  data-custom-body-weight={settings.bodyWeight !== null ? 'true' : 'false'}
+                  data-custom-round={settings.fontRound > 0 ? 'true' : 'false'}
+                  data-numbered-headings={settings.numberedHeadings ? 'true' : 'false'}
+                  data-drop-cap={settings.dropCap ? 'true' : 'false'}
+                  data-cjk-indent={settings.cjkIndent ? 'true' : 'false'}
+                  data-lined={settings.linedPaper ? 'true' : 'false'}
+                  data-ink-saver={settings.inkSaver ? 'true' : 'false'}
+                  data-two-col={!isMobile && settings.twoColumn ? 'true' : 'false'}
+                  style={docStyle}
+                />
+              </div>
+
+              {/* Visual pagination break indicators (preview-only) */}
+              {pageBreaks.map((topPx, idx) => (
+                <div
+                  key={topPx}
+                  className="preview-page-guide"
+                  style={{ top: `${topPx}px` }}
+                  aria-hidden="true"
+                >
+                  {settings.showHeaderFooter && (
+                    <span
+                      className="preview-guide-footer"
+                      style={{ color: theme.inkMuted, fontFamily: theme.headerFont }}
+                    >
+                      {formatPreviewFooter(idx + 1, pageCount, settings.footerStyle)}
+                    </span>
+                  )}
+                  <span className="preview-guide-pill">
+                    第 {idx + 1} 页 · 第 {idx + 2} 页
+                  </span>
+                </div>
+              ))}
+
+              {settings.showHeaderFooter && !isMobileLong && (
+                <div
+                  className="preview-running-footer"
+                  style={{ color: theme.inkMuted, fontFamily: theme.headerFont }}
+                  aria-hidden="true"
+                >
+                  {formatPreviewFooter(pageCount, pageCount, settings.footerStyle)}
+                </div>
+              )}
             </div>
           </div>
         </div>

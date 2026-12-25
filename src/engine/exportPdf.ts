@@ -40,10 +40,30 @@ function buildPayload(params: ExportPdfParams) {
   };
 }
 
+function sanitizeLocalName(title: string): string {
+  return (
+    (title || 'Marquedipity')
+      .replace(/[\\/:*?"<>|\r\n]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80) || 'Marquedipity'
+  );
+}
+
+function triggerBrowserDownload(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 export async function exportPdf(params: ExportPdfParams): Promise<ExportPdfResult> {
   const { effectiveSettings, payload } = buildPayload(params);
 
-  // Native Electron desktop save dialog
   if (window.marquedipityDesktop?.isDesktop) {
     const res = await window.marquedipityDesktop.savePdf(payload);
     if (res.canceled) return { canceled: true };
@@ -53,7 +73,6 @@ export async function exportPdf(params: ExportPdfParams): Promise<ExportPdfResul
     };
   }
 
-  // Browser mode via local Node API server
   const response = await fetch('/api/export-pdf', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -78,23 +97,8 @@ export async function exportPdf(params: ExportPdfParams): Promise<ExportPdfResul
       : effectiveSettings.layoutMode === 'mobile-long'
         ? '-手机长页'
         : '';
-  const safeName =
-    (params.title || 'Marquedipity')
-      .replace(/[\\/:*?"<>|\r\n]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 80) || 'Marquedipity';
-  const fileName = `${safeName}${suffix}.pdf`;
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-
+  const fileName = `${sanitizeLocalName(params.title)}${suffix}.pdf`;
+  triggerBrowserDownload(blob, fileName);
   return { fileName };
 }
 
@@ -115,4 +119,40 @@ export async function exportBothPdfs(params: ExportPdfParams): Promise<ExportPdf
   return {
     fileNames: [d.fileName || '', m.fileName || ''].filter(Boolean),
   };
+}
+
+export async function exportPng(params: ExportPdfParams): Promise<ExportPdfResult> {
+  const { effectiveSettings, payload } = buildPayload(params);
+
+  if (window.marquedipityDesktop?.isDesktop) {
+    const res = await window.marquedipityDesktop.savePng(payload);
+    if (res.canceled) return { canceled: true };
+    return {
+      fileName: res.fileName,
+      targetPath: res.filePath,
+    };
+  }
+
+  const response = await fetch('/api/export-png', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errMsg = `导出长图失败 (${response.status})`;
+    try {
+      const data = await response.json();
+      if (data?.error) errMsg = data.error;
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(errMsg);
+  }
+
+  const blob = await response.blob();
+  const suffix = effectiveSettings.layoutMode !== 'desktop' ? '-手机长图' : '-长图';
+  const fileName = `${sanitizeLocalName(params.title)}${suffix}.png`;
+  triggerBrowserDownload(blob, fileName);
+  return { fileName };
 }
