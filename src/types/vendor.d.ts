@@ -27,10 +27,12 @@ interface MarquedipityDesktopSaveBothResult {
 interface MarquedipityDesktopBridge {
   isDesktop: true;
   platform: string;
+  isFrameless?: boolean;
   savePdf: (payload: Record<string, unknown>) => Promise<MarquedipityDesktopSaveResult>;
   saveBothPdfs: (payload: Record<string, unknown>) => Promise<MarquedipityDesktopSaveBothResult>;
   savePng: (payload: Record<string, unknown>) => Promise<MarquedipityDesktopSaveResult>;
   showInFolder: (targetPath: string) => Promise<void>;
+  setStudioTheme?: (theme: 'light' | 'dark') => void;
 }
 
 interface Window {

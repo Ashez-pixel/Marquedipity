@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell, protocol } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -640,6 +640,10 @@ function buildAppMenu() {
       ],
     },
     {
+      label: '文件',
+      submenu: [{ role: 'close', label: '关闭窗口' }],
+    },
+    {
       label: '编辑',
       submenu: [
         { role: 'undo', label: '撤销' },
@@ -655,9 +659,16 @@ function buildAppMenu() {
       label: '视图',
       submenu: [
         { role: 'reload', label: '重新载入' },
-        { role: 'resetZoom', label: '实际大小' },
-        { role: 'zoomIn', label: '放大' },
-        { role: 'zoomOut', label: '缩小' },
+        {
+          label: '实际大小',
+          accelerator: 'CmdOrCtrl+0',
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.setZoomLevel(0);
+              mainWindow.webContents.setZoomFactor(1);
+            }
+          },
+        },
         { type: 'separator' },
         { role: 'togglefullscreen', label: '切换全屏' },
       ],
@@ -763,9 +774,14 @@ function registerIpc() {
       shell.showItemInFolder(targetPath);
     }
   });
+
+  ipcMain.on('marquedipity:set-theme', (_event, theme) => {
+    nativeTheme.themeSource = theme === 'dark' ? 'dark' : 'light';
+  });
 }
 
 function createMainWindow() {
+  const isMac = process.platform === 'darwin';
   const iconWin = path.join(APP_ROOT, 'build', 'icon.ico');
   const iconPng = path.join(APP_ROOT, 'build', 'icon.png');
   const iconPath = process.platform === 'win32'
@@ -778,9 +794,17 @@ function createMainWindow() {
     minWidth: 960,
     minHeight: 620,
     title: 'Marquedipity',
-    backgroundColor: '#f4f3ef',
-    autoHideMenuBar: process.platform !== 'darwin',
+    backgroundColor: isMac ? '#00000000' : '#f4f3ef',
+    autoHideMenuBar: !isMac,
     icon: iconPath,
+    ...(isMac
+      ? {
+          titleBarStyle: 'hiddenInset',
+          trafficLightPosition: { x: 14, y: 16 },
+          vibrancy: 'under-window',
+          visualEffectState: 'followWindow',
+        }
+      : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

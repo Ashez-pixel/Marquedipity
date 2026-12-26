@@ -2,6 +2,15 @@ name: Build Marquedipity Releases
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Build target
+        required: true
+        default: mac
+        type: choice
+        options:
+          - mac
+          - all
   push:
     tags:
       - 'v*'
@@ -16,14 +25,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: mkdir -p resources/fonts
-      - run: npm run build:mac
+      - name: Download bundled OFL variable fonts
+        run: |
+          mkdir -p resources/fonts
+          curl -fSL "https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf" -o "resources/fonts/GoogleSansFlex-VariableFont_ROND,opsz,slnt,wdth,wght.ttf"
+          curl -fSL "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" -o "resources/fonts/NotoSansSC-VariableFont_wght.ttf"
+          ls -lh resources/fonts
+      - name: Build macOS DMG (arm64 + x64)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:mac
       - uses: actions/upload-artifact@v4
         with:
           name: Marquedipity-macOS-DMG
           path: release/*.dmg
 
   build-win:
+    if: github.event_name == 'push' || inputs.target == 'all'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +50,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: powershell -Command "New-Item -ItemType Directory -Force -Path resources/fonts | Out-Null"
+      - name: Download bundled OFL variable fonts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path resources/fonts | Out-Null
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf" -OutFile "resources/fonts/GoogleSansFlex-VariableFont_ROND,opsz,slnt,wdth,wght.ttf"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" -OutFile "resources/fonts/NotoSansSC-VariableFont_wght.ttf"
+          Get-ChildItem resources/fonts
       - run: npm run build:win
       - uses: actions/upload-artifact@v4
         with:

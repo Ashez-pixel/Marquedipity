@@ -128,10 +128,12 @@ export const App: React.FC = () => {
   useEffect(() => {
     const isMac = window.marquedipityDesktop?.platform === 'darwin';
     document.documentElement.dataset.platform = isMac ? 'macos' : 'windows';
+    document.documentElement.dataset.frameless = window.marquedipityDesktop?.isFrameless ? 'true' : 'false';
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', studioTheme === 'dark');
+    window.marquedipityDesktop?.setStudioTheme?.(studioTheme);
   }, [studioTheme]);
 
   useEffect(() => {

@@ -157,6 +157,8 @@
 
 /* Future macOS Liquid Glass hook — pure token & blur swap, zero component changes */
 :root[data-platform='macos'] {
+  --studio-desk: oklch(0.932 0.005 85 / 86%);
+  --studio-editor-bg: oklch(0.996 0.001 85 / 92%);
   --glass-chrome: oklch(0.985 0.002 85 / 72%);
   --glass-floating: oklch(0.99 0.002 85 / 82%);
   --glass-sidebar: oklch(0.965 0.003 85 / 68%);
@@ -165,11 +167,20 @@
 }
 
 .dark[data-platform='macos'] {
+  --studio-desk: oklch(0.135 0.006 260 / 86%);
+  --studio-editor-bg: oklch(0.185 0.007 260 / 92%);
   --glass-chrome: oklch(0.2 0.006 260 / 68%);
   --glass-floating: oklch(0.22 0.008 260 / 80%);
   --glass-sidebar: oklch(0.18 0.006 260 / 64%);
   --glass-pill: oklch(0.26 0.008 260 / 66%);
   --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 16%), inset 0 -0.5px 0 oklch(0 0 0 / 22%);
+}
+
+:root[data-platform='macos'][data-frameless='true'],
+:root[data-platform='macos'][data-frameless='true'] body,
+:root[data-platform='macos'][data-frameless='true'] #root,
+:root[data-platform='macos'][data-frameless='true'] .studio-shell {
+  background: transparent;
 }
 
 :root[data-platform='macos'] .studio-chrome,
@@ -254,6 +265,17 @@
   flex-shrink: 0;
   position: relative;
   z-index: 30;
+}
+
+:root[data-platform='macos'][data-frameless='true'] .topbar {
+  -webkit-app-region: drag;
+}
+
+:root[data-platform='macos'][data-frameless='true'] .topbar button,
+:root[data-platform='macos'][data-frameless='true'] .topbar input,
+:root[data-platform='macos'][data-frameless='true'] .topbar [role='group'],
+:root[data-platform='macos'][data-frameless='true'] .topbar [data-slot='toggle-group'] {
+  -webkit-app-region: no-drag;
 }
 
 :root[data-platform='macos'][data-frameless='true'] .topbar-left {
@@ -878,6 +900,12 @@
   .preview-running-footer,
   .studio-toast {
     display: none !important;
+  }
+}
+
+@media (max-width: 1280px) {
+  :root[data-platform='macos'][data-frameless='true'] .brand-name {
+    display: none;
   }
 }
 

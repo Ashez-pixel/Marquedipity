@@ -24,6 +24,9 @@ portable:
 mac:
   icon: build/icon.png
   category: public.app-category.productivity
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  identity: null
   target:
     - target: dmg
       arch:
