@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ChevronDown,
   ClipboardPaste,
@@ -9,6 +9,17 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 import { resolveSmartPaste } from '../engine/smartPaste';
 import type { WorkspaceView } from './PreviewPane';
 
@@ -101,19 +112,7 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
-
-  useEffect(() => {
-    const onOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onOutside);
-    return () => document.removeEventListener('mousedown', onOutside);
-  }, []);
 
   const insertTextAtCursor = (snippet: string) => {
     const el = textareaRef.current;
@@ -205,7 +204,12 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
 
   return (
     <section
-      className={`editor-pane${hidden ? ' is-hidden' : ''}${fullWidth ? ' is-full' : ''}${dragging ? ' is-dragging' : ''}`}
+      className={cn(
+        'editor-pane',
+        hidden && 'is-hidden',
+        fullWidth && 'is-full',
+        dragging && 'is-dragging',
+      )}
       style={!hidden && !fullWidth ? { width: `${widthPercent}%` } : undefined}
       onDragOver={(e) => {
         e.preventDefault();
@@ -217,65 +221,74 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
     >
       <div className="pane-toolbar">
         <div className="toolbar-group">
-          <div className="popover-anchor" ref={menuRef}>
-            <button type="button" className="ui-btn" onClick={() => setMenuOpen((v) => !v)}>
-              <Plus size={13} />
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full px-2.5 text-xs"
+                />
+              }
+            >
+              <Plus data-icon="inline-start" />
               <span>插入</span>
-              <ChevronDown size={11} />
-            </button>
-            {menuOpen && (
-              <div className="dropdown-menu align-left" style={{ minWidth: 148, maxHeight: 380, overflowY: 'auto' }}>
+              <ChevronDown data-icon="inline-end" className="text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" sideOffset={6} className="studio-floating w-40">
+              <DropdownMenuGroup>
                 {GADGET_SNIPPETS.map((item) => (
-                  <button
+                  <DropdownMenuItem
                     key={item.label}
-                    type="button"
-                    className="menu-item"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      insertTextAtCursor(item.snippet);
-                    }}
+                    onClick={() => insertTextAtCursor(item.snippet)}
                   >
                     <span>{item.label}</span>
-                  </button>
+                  </DropdownMenuItem>
                 ))}
-              </div>
-            )}
-          </div>
-          <button type="button" className="ui-btn ui-btn-ghost" onClick={handlePasteButton}>
-            <ClipboardPaste size={13} />
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="rounded-full px-2.5 text-xs"
+            onClick={handlePasteButton}
+          >
+            <ClipboardPaste data-icon="inline-start" />
             <span>粘贴</span>
-          </button>
+          </Button>
         </div>
 
         <div className="toolbar-group">
           {viewMode === 'editor' && (
-            <div className="segmented" role="group" aria-label="视图模式">
-              <button
-                type="button"
-                className="seg-btn"
-                onClick={() => onViewModeChange('split')}
-              >
-                <Columns2 size={12} />
+            <ToggleGroup
+              className="capsule-group studio-glass-pill mr-1"
+              spacing={0}
+              aria-label="视图模式"
+              value={[viewMode]}
+              onValueChange={(next) => {
+                const val = next[0] as WorkspaceView | undefined;
+                if (val) onViewModeChange(val);
+              }}
+            >
+              <ToggleGroupItem value="split">
+                <Columns2 data-icon="inline-start" />
                 <span>分屏</span>
-              </button>
-              <button
-                type="button"
-                className="seg-btn is-active"
-                onClick={() => onViewModeChange('editor')}
-              >
-                <PenLine size={12} />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="editor">
+                <PenLine data-icon="inline-start" />
                 <span>仅编辑</span>
-              </button>
-              <button
-                type="button"
-                className="seg-btn"
-                onClick={() => onViewModeChange('preview')}
-              >
-                <Eye size={12} />
+              </ToggleGroupItem>
+              <ToggleGroupItem value="preview">
+                <Eye data-icon="inline-start" />
                 <span>仅预览</span>
-              </button>
-            </div>
+              </ToggleGroupItem>
+            </ToggleGroup>
           )}
+
           <input
             ref={fileRef}
             type="file"
@@ -287,19 +300,27 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
               e.target.value = '';
             }}
           />
-          <button type="button" className="ui-btn ui-btn-ghost" onClick={() => fileRef.current?.click()}>
-            <Upload size={13} />
-            <span>导入</span>
-          </button>
-          <button
+          <Button
             type="button"
-            className="ui-btn ui-btn-ghost"
+            variant="ghost"
+            size="sm"
+            className="rounded-full px-2.5 text-xs"
+            onClick={() => fileRef.current?.click()}
+          >
+            <Upload data-icon="inline-start" />
+            <span>导入</span>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="rounded-full px-2.5 text-xs"
             disabled={!value}
             onClick={() => onChange('')}
           >
-            <Trash2 size={13} />
+            <Trash2 data-icon="inline-start" />
             <span>清空</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -316,25 +337,23 @@ export const EditorPane: React.FC<EditorPaneProps> = ({
       />
 
       <div className="editor-footer">
-        <div className="footer-stats">
-          <span>{charCount} 字</span>
-        </div>
-        <div className="footer-stats">
+        <span className="tabular-nums">{charCount} 字</span>
+        <div className="flex items-center gap-3.5">
           {viewMode === 'split' && (
-            <label className="inline-toggle">
-              <input
-                type="checkbox"
+            <label className="flex cursor-pointer items-center gap-1.5 select-none hover:text-foreground">
+              <Switch
+                size="sm"
                 checked={syncScroll}
-                onChange={(e) => onToggleSyncScroll(e.target.checked)}
+                onCheckedChange={onToggleSyncScroll}
               />
               <span>同步滚动</span>
             </label>
           )}
-          <label className="inline-toggle">
-            <input
-              type="checkbox"
+          <label className="flex cursor-pointer items-center gap-1.5 select-none hover:text-foreground">
+            <Switch
+              size="sm"
               checked={smartPaste}
-              onChange={(e) => onToggleSmartPaste(e.target.checked)}
+              onCheckedChange={onToggleSmartPaste}
             />
             <span>粘贴转 Markdown</span>
           </label>

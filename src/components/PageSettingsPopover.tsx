@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { RotateCcw, X } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 import {
   COLOR_PRESETS,
   normalizeHex,
@@ -48,13 +55,16 @@ const FOOTER_OPTIONS: Array<{ value: FooterStyle; label: string }> = [
   { value: 'folio', label: 'FOLIO 1' },
 ];
 
+function firstSliderValue(v: number | readonly number[]): number {
+  return Array.isArray(v) ? Number(v[0]) : Number(v);
+}
+
 export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
   settings,
   activeTheme,
   onChange,
   onResetTypography,
 }) => {
-  const [tab, setTab] = useState<'font' | 'color' | 'page'>('font');
   const isDesktop = settings.layoutMode === 'desktop';
   const resolvedColors = resolveDocumentColors(activeTheme, settings);
   const lightPresets = COLOR_PRESETS.filter((p) => p.tone === 'light');
@@ -77,7 +87,7 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
       <button
         key={preset.id}
         type="button"
-        className={`color-preset-btn${isActive ? ' is-active' : ''}`}
+        className={cn('color-preset-btn', isActive && 'is-active')}
         onClick={() =>
           onChange({
             pageBgColor: preset.pageBg,
@@ -102,183 +112,189 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
   };
 
   return (
-    <div className="settings-popover" role="dialog" aria-label="排版设置">
-      <div className="popover-tabs">
-        <button
-          type="button"
-          className={`popover-tab${tab === 'font' ? ' is-active' : ''}`}
-          onClick={() => setTab('font')}
-        >
-          字体
-        </button>
-        <button
-          type="button"
-          className={`popover-tab${tab === 'color' ? ' is-active' : ''}`}
-          onClick={() => setTab('color')}
-        >
-          色彩
-        </button>
-        <button
-          type="button"
-          className={`popover-tab${tab === 'page' ? ' is-active' : ''}`}
-          onClick={() => setTab('page')}
-        >
-          页面
-        </button>
+    <Tabs defaultValue="font" className="gap-0">
+      <div className="px-3 pt-2.5 pb-2">
+        <TabsList className="grid w-full grid-cols-3 rounded-full">
+          <TabsTrigger value="font" className="rounded-full text-xs">
+            字体
+          </TabsTrigger>
+          <TabsTrigger value="color" className="rounded-full text-xs">
+            色彩
+          </TabsTrigger>
+          <TabsTrigger value="page" className="rounded-full text-xs">
+            页面
+          </TabsTrigger>
+        </TabsList>
       </div>
 
-      {tab === 'font' ? (
-        <div className="popover-body">
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>字体</span>
-              <button
+      <Separator />
+
+      <div className="max-h-[70vh] overflow-y-auto p-3.5">
+        <TabsContent value="font" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground">字体</span>
+              <Button
                 type="button"
-                className="ui-btn ui-btn-ghost"
-                style={{ height: 22, padding: '0 5px', fontSize: 11 }}
+                variant="ghost"
+                size="xs"
+                className="rounded-full"
                 onClick={onResetTypography}
               >
-                <RotateCcw size={11} />
+                <RotateCcw data-icon="inline-start" />
                 <span>重置</span>
-              </button>
+              </Button>
             </div>
-            <div className="chip-grid">
+            <ToggleGroup
+              className="chip-toggle-group"
+              spacing={0}
+              aria-label="字体预设"
+              value={[settings.fontPreset]}
+              onValueChange={(next) => {
+                const val = next[0] as FontPreset | undefined;
+                if (val) onChange({ fontPreset: val });
+              }}
+            >
               {FONT_PRESETS.map((preset) => (
-                <button
-                  key={preset.value}
-                  type="button"
-                  className={`chip-btn${settings.fontPreset === preset.value ? ' is-active' : ''}`}
-                  onClick={() => onChange({ fontPreset: preset.value })}
-                >
+                <ToggleGroupItem key={preset.value} value={preset.value}>
                   {preset.label}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </div>
 
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>标题字重</span>
-              <span className="setting-val">{headingDisplay}</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground">标题字重</span>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {headingDisplay}
+              </span>
             </div>
-            <input
-              type="range"
-              className="ui-range"
+            <Slider
               min={100}
               max={900}
               step={1}
-              value={headingSliderVal}
-              onChange={(e) => onChange({ headingWeight: Number(e.target.value) })}
+              value={[headingSliderVal]}
+              onValueChange={(v) => onChange({ headingWeight: firstSliderValue(v) })}
             />
-            <div className="chip-grid">
+            <ToggleGroup
+              className="chip-toggle-group"
+              spacing={0}
+              aria-label="标题字重快捷值"
+              value={settings.headingWeight !== null ? [String(settings.headingWeight)] : []}
+              onValueChange={(next) => {
+                const val = next[0];
+                if (val) onChange({ headingWeight: Number(val) });
+              }}
+            >
               {HEADING_WEIGHTS.map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  className={`chip-btn${settings.headingWeight === w ? ' is-active' : ''}`}
-                  onClick={() => onChange({ headingWeight: w })}
-                >
+                <ToggleGroupItem key={w} value={String(w)} className="tabular-nums">
                   {w}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </div>
 
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>正文字重</span>
-              <span className="setting-val">{bodyDisplay}</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground">正文字重</span>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {bodyDisplay}
+              </span>
             </div>
-            <input
-              type="range"
-              className="ui-range"
+            <Slider
               min={100}
               max={900}
               step={1}
-              value={bodySliderVal}
-              onChange={(e) => onChange({ bodyWeight: Number(e.target.value) })}
+              value={[bodySliderVal]}
+              onValueChange={(v) => onChange({ bodyWeight: firstSliderValue(v) })}
             />
-            <div className="chip-grid">
+            <ToggleGroup
+              className="chip-toggle-group"
+              spacing={0}
+              aria-label="正文字重快捷值"
+              value={settings.bodyWeight !== null ? [String(settings.bodyWeight)] : []}
+              onValueChange={(next) => {
+                const val = next[0];
+                if (val) onChange({ bodyWeight: Number(val) });
+              }}
+            >
               {BODY_WEIGHTS.map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  className={`chip-btn${settings.bodyWeight === w ? ' is-active' : ''}`}
-                  onClick={() => onChange({ bodyWeight: w })}
-                >
+                <ToggleGroupItem key={w} value={String(w)} className="tabular-nums">
                   {w}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </div>
 
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>字形圆角</span>
-              <span className="setting-val">{settings.fontRound}</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground">字形圆角</span>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {settings.fontRound}
+              </span>
             </div>
-            <input
-              type="range"
-              className="ui-range"
+            <Slider
               min={0}
               max={100}
               step={1}
-              value={settings.fontRound}
-              onChange={(e) => onChange({ fontRound: Number(e.target.value) })}
+              value={[settings.fontRound]}
+              onValueChange={(v) => onChange({ fontRound: firstSliderValue(v) })}
             />
           </div>
 
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>字号</span>
-              <span className="setting-val">{Math.round(settings.fontScale * 100)}%</span>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground">字号</span>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {Math.round(settings.fontScale * 100)}%
+              </span>
             </div>
-            <input
-              type="range"
-              className="ui-range"
+            <Slider
               min={0.85}
               max={1.25}
               step={0.01}
-              value={settings.fontScale}
-              onChange={(e) => onChange({ fontScale: Number(e.target.value) })}
+              value={[settings.fontScale]}
+              onValueChange={(v) => onChange({ fontScale: firstSliderValue(v) })}
             />
           </div>
-        </div>
-      ) : tab === 'color' ? (
-        <div className="popover-body">
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>推荐配色</span>
-              <button
+        </TabsContent>
+
+        <TabsContent value="color" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-foreground">推荐配色</span>
+              <Button
                 type="button"
-                className="ui-btn ui-btn-ghost"
-                style={{ height: 22, padding: '0 5px', fontSize: 11 }}
+                variant="ghost"
+                size="xs"
+                className="rounded-full"
                 disabled={!hasCustomColor}
                 onClick={() => onChange({ pageBgColor: null, textColor: null })}
               >
-                <RotateCcw size={11} />
+                <RotateCcw data-icon="inline-start" />
                 <span>跟随风格</span>
-              </button>
+              </Button>
             </div>
 
-            <div className="color-preset-group">
-              <span className="color-group-label">浅色</span>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] text-muted-foreground">浅色</span>
               <div className="color-preset-grid">{lightPresets.map(renderPresetBtn)}</div>
             </div>
 
-            <div className="color-preset-group">
-              <span className="color-group-label">深色</span>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] text-muted-foreground">深色</span>
               <div className="color-preset-grid">{darkPresets.map(renderPresetBtn)}</div>
             </div>
           </div>
 
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>自定义</span>
-            </div>
-            <div className="custom-color-grid">
-              <div className="custom-color-field">
-                <label className="color-swatch-label" title="自定义页面背景色">
+          <Separator />
+
+          <div className="flex flex-col gap-2">
+            <span className="text-xs font-medium text-foreground">自定义</span>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center justify-between gap-1.5 rounded-xl border border-border bg-muted/40 px-2 py-1.5">
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2" title="自定义页面背景色">
                   <input
                     type="color"
                     className="color-swatch-input"
@@ -290,126 +306,136 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
                       })
                     }
                   />
-                  <span className="color-field-meta">
-                    <span className="color-field-title">页面</span>
-                    <span className="color-hex-text">{resolvedColors.paperBg}</span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-[11px] font-medium leading-tight text-foreground">页面</span>
+                    <span className="font-mono text-[10px] leading-tight text-muted-foreground">
+                      {resolvedColors.paperBg}
+                    </span>
                   </span>
                 </label>
                 {normBg && (
-                  <button
+                  <Button
                     type="button"
-                    className="color-clear-btn"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="size-5 rounded-full text-muted-foreground"
                     aria-label="恢复默认页面色"
                     onClick={() => onChange({ pageBgColor: null })}
                   >
-                    <X size={11} />
-                  </button>
+                    <X />
+                  </Button>
                 )}
               </div>
 
-              <div className="custom-color-field">
-                <label className="color-swatch-label" title="自定义文字颜色">
+              <div className="flex items-center justify-between gap-1.5 rounded-xl border border-border bg-muted/40 px-2 py-1.5">
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2" title="自定义文字颜色">
                   <input
                     type="color"
                     className="color-swatch-input"
                     value={resolvedColors.inkPrimary}
-                    onChange={(e) =>
-                      onChange({ textColor: e.target.value.toUpperCase() })
-                    }
+                    onChange={(e) => onChange({ textColor: e.target.value.toUpperCase() })}
                   />
-                  <span className="color-field-meta">
-                    <span className="color-field-title">文字</span>
-                    <span className="color-hex-text">{resolvedColors.inkPrimary}</span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-[11px] font-medium leading-tight text-foreground">文字</span>
+                    <span className="font-mono text-[10px] leading-tight text-muted-foreground">
+                      {resolvedColors.inkPrimary}
+                    </span>
                   </span>
                 </label>
                 {normText && (
-                  <button
+                  <Button
                     type="button"
-                    className="color-clear-btn"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="size-5 rounded-full text-muted-foreground"
                     aria-label="恢复默认文字色"
                     onClick={() => onChange({ textColor: null })}
                   >
-                    <X size={11} />
-                  </button>
+                    <X />
+                  </Button>
                 )}
               </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="popover-body">
+        </TabsContent>
+
+        <TabsContent value="page" className="flex flex-col gap-4">
           {isDesktop && (
             <>
-              <div className="setting-row">
-                <div className="setting-label-row">
-                  <span>纸张</span>
-                </div>
-                <div className="chip-grid">
+              <div className="flex flex-col gap-2">
+                <span className="text-xs font-medium text-foreground">纸张</span>
+                <ToggleGroup
+                  className="chip-toggle-group"
+                  spacing={0}
+                  aria-label="纸张大小"
+                  value={[settings.paperSize]}
+                  onValueChange={(next) => {
+                    const val = next[0] as PaperSize | undefined;
+                    if (val) onChange({ paperSize: val });
+                  }}
+                >
                   {PAPER_OPTIONS.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      className={`chip-btn${settings.paperSize === p ? ' is-active' : ''}`}
-                      onClick={() => onChange({ paperSize: p })}
-                    >
+                    <ToggleGroupItem key={p} value={p}>
                       {p}
-                    </button>
+                    </ToggleGroupItem>
                   ))}
-                </div>
+                </ToggleGroup>
               </div>
 
-              <div className="setting-row">
-                <div className="setting-label-row">
-                  <span>页边距</span>
-                </div>
-                <div className="chip-grid">
+              <div className="flex flex-col gap-2">
+                <span className="text-xs font-medium text-foreground">页边距</span>
+                <ToggleGroup
+                  className="chip-toggle-group"
+                  spacing={0}
+                  aria-label="页边距"
+                  value={[settings.marginPreset]}
+                  onValueChange={(next) => {
+                    const val = next[0] as MarginPreset | undefined;
+                    if (val) onChange({ marginPreset: val });
+                  }}
+                >
                   {MARGIN_OPTIONS.map((m) => (
-                    <button
-                      key={m.value}
-                      type="button"
-                      className={`chip-btn${settings.marginPreset === m.value ? ' is-active' : ''}`}
-                      onClick={() => onChange({ marginPreset: m.value })}
-                    >
+                    <ToggleGroupItem key={m.value} value={m.value}>
                       {m.label}
-                    </button>
+                    </ToggleGroupItem>
                   ))}
-                </div>
+                </ToggleGroup>
               </div>
             </>
           )}
 
           {settings.layoutMode !== 'mobile-long' && (
-            <div className="setting-row">
-              <div className="setting-label-row">
-                <span>页码样式</span>
-              </div>
-              <div className="chip-grid">
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-medium text-foreground">页码样式</span>
+              <ToggleGroup
+                className="chip-toggle-group"
+                spacing={0}
+                aria-label="页码样式"
+                value={[settings.footerStyle]}
+                onValueChange={(next) => {
+                  const val = next[0] as FooterStyle | undefined;
+                  if (val) onChange({ footerStyle: val });
+                }}
+              >
                 {FOOTER_OPTIONS.map((f) => (
-                  <button
-                    key={f.value}
-                    type="button"
-                    className={`chip-btn${settings.footerStyle === f.value ? ' is-active' : ''}`}
-                    onClick={() => onChange({ footerStyle: f.value })}
-                  >
+                  <ToggleGroupItem key={f.value} value={f.value}>
                     {f.label}
-                  </button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
             </div>
           )}
 
-          <div className="setting-row">
-            <div className="setting-label-row">
-              <span>细节</span>
-            </div>
-            <div className="toggle-grid">
-              <label className="switch-item">
-                <input
-                  type="checkbox"
+          <div className="flex flex-col gap-2.5">
+            <span className="text-xs font-medium text-foreground">细节</span>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
+                <span>白底省墨</span>
+                <Switch
+                  size="sm"
                   checked={settings.inkSaver}
-                  onChange={(e) => {
-                    const next = e.target.checked;
-                    if (next) {
+                  onCheckedChange={(checked) => {
+                    if (checked) {
                       onChange({
                         inkSaver: true,
                         pageBgColor: null,
@@ -422,70 +448,76 @@ export const PageSettingsPopover: React.FC<PageSettingsPopoverProps> = ({
                     }
                   }}
                 />
-                <span>白底省墨</span>
               </label>
-              <label className="switch-item">
-                <input
-                  type="checkbox"
-                  checked={settings.showHeaderFooter}
-                  onChange={(e) => onChange({ showHeaderFooter: e.target.checked })}
-                />
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
                 <span>页眉页码</span>
-              </label>
-              <label className="switch-item">
-                <input
-                  type="checkbox"
-                  checked={settings.numberedHeadings}
-                  onChange={(e) => onChange({ numberedHeadings: e.target.checked })}
+                <Switch
+                  size="sm"
+                  checked={settings.showHeaderFooter}
+                  onCheckedChange={(checked) => onChange({ showHeaderFooter: checked })}
                 />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
                 <span>章节编号</span>
-              </label>
-              <label className="switch-item">
-                <input
-                  type="checkbox"
-                  checked={settings.dropCap}
-                  onChange={(e) => onChange({ dropCap: e.target.checked })}
+                <Switch
+                  size="sm"
+                  checked={settings.numberedHeadings}
+                  onCheckedChange={(checked) => onChange({ numberedHeadings: checked })}
                 />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
                 <span>首字下沉</span>
-              </label>
-              <label className="switch-item">
-                <input
-                  type="checkbox"
-                  checked={settings.cjkIndent}
-                  onChange={(e) => onChange({ cjkIndent: e.target.checked })}
+                <Switch
+                  size="sm"
+                  checked={settings.dropCap}
+                  onCheckedChange={(checked) => onChange({ dropCap: checked })}
                 />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
                 <span>段首缩进</span>
-              </label>
-              <label className="switch-item">
-                <input
-                  type="checkbox"
-                  checked={settings.linedPaper}
-                  onChange={(e) => onChange({ linedPaper: e.target.checked })}
+                <Switch
+                  size="sm"
+                  checked={settings.cjkIndent}
+                  onCheckedChange={(checked) => onChange({ cjkIndent: checked })}
                 />
+              </label>
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
                 <span>信纸横线</span>
-              </label>
-              <label className="switch-item">
-                <input
-                  type="checkbox"
-                  checked={settings.cjkSpacing}
-                  onChange={(e) => onChange({ cjkSpacing: e.target.checked })}
+                <Switch
+                  size="sm"
+                  checked={settings.linedPaper}
+                  onCheckedChange={(checked) => onChange({ linedPaper: checked })}
                 />
-                <span>中西文空格</span>
               </label>
+
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
+                <span>中西文空格</span>
+                <Switch
+                  size="sm"
+                  checked={settings.cjkSpacing}
+                  onCheckedChange={(checked) => onChange({ cjkSpacing: checked })}
+                />
+              </label>
+
               {isDesktop && (
-                <label className="switch-item">
-                  <input
-                    type="checkbox"
-                    checked={settings.twoColumn}
-                    onChange={(e) => onChange({ twoColumn: e.target.checked })}
-                  />
+                <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-foreground/85 hover:text-foreground">
                   <span>双栏</span>
+                  <Switch
+                    size="sm"
+                    checked={settings.twoColumn}
+                    onCheckedChange={(checked) => onChange({ twoColumn: checked })}
+                  />
                 </label>
               )}
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        </TabsContent>
+      </div>
+    </Tabs>
   );
 };

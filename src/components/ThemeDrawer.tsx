@@ -1,5 +1,18 @@
 import React, { useRef } from 'react';
-import { RotateCcw, Upload, X } from 'lucide-react';
+import { RotateCcw, Upload } from 'lucide-react';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import type { PdfTheme } from '../themes/types';
 
 interface ThemeDrawerProps {
@@ -23,8 +36,6 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
 
-  if (!open) return null;
-
   const handleImportCss = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -47,7 +58,7 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
       <button
         key={theme.id}
         type="button"
-        className={`theme-card${isActive ? ' is-active' : ''}`}
+        className={cn('theme-card', isActive && 'is-active')}
         onClick={() => onSelectTheme(theme)}
       >
         <div
@@ -92,82 +103,100 @@ export const ThemeDrawer: React.FC<ThemeDrawerProps> = ({
             <div className="swatch-bar short" style={{ background: theme.inkMuted }} />
           </div>
         </div>
-        <div className="theme-card-meta">
-          <div className="theme-card-name">{theme.name}</div>
-          <div className="theme-card-desc">{theme.summary}</div>
+        <div className="p-2.5">
+          <div className="text-[12.5px] font-semibold text-card-foreground">{theme.name}</div>
+          <div className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{theme.summary}</div>
         </div>
       </button>
     );
   };
 
   return (
-    <div className="drawer-backdrop" onClick={onClose}>
-      <aside className="theme-drawer" onClick={(e) => e.stopPropagation()} aria-label="风格库">
-        <div className="drawer-header">
-          <h2 className="drawer-title">风格</h2>
-          <button type="button" className="ui-btn ui-btn-ghost sidebar-icon-btn" onClick={onClose} aria-label="关闭风格库">
-            <X size={15} />
-          </button>
-        </div>
+    <Sheet open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+      <SheetContent
+        side="right"
+        className="studio-floating flex w-[420px] flex-col gap-0 p-0 sm:max-w-[420px]"
+      >
+        <SheetHeader className="px-4 py-3.5 pr-12">
+          <SheetTitle className="text-sm font-semibold">风格</SheetTitle>
+          <SheetDescription className="sr-only">选择排版风格或添加自定义 CSS 样式</SheetDescription>
+        </SheetHeader>
 
-        <div className="drawer-body">
-          {sansThemes.length > 0 && (
-            <section className="theme-group" aria-label="无衬线风格">
-              <div className="theme-group-header">
-                <span className="theme-group-title">无衬线</span>
-                <span className="theme-group-count">{sansThemes.length}</span>
+        <Separator />
+
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="flex flex-col gap-5 p-4 pb-6">
+            {sansThemes.length > 0 && (
+              <section className="flex flex-col gap-2.5" aria-label="无衬线风格">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-foreground">无衬线</span>
+                  <Badge variant="secondary" className="h-4 px-1.5 text-[10px] tabular-nums">
+                    {sansThemes.length}
+                  </Badge>
+                </div>
+                <div className="theme-grid">{sansThemes.map(renderThemeCard)}</div>
+              </section>
+            )}
+
+            {serifThemes.length > 0 && (
+              <section className="flex flex-col gap-2.5" aria-label="有衬线风格">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-foreground">有衬线</span>
+                  <Badge variant="secondary" className="h-4 px-1.5 text-[10px] tabular-nums">
+                    {serifThemes.length}
+                  </Badge>
+                </div>
+                <div className="theme-grid">{serifThemes.map(renderThemeCard)}</div>
+              </section>
+            )}
+
+            <Separator />
+
+            <section className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-foreground">自定义 CSS</span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept=".css,text/css"
+                    hidden
+                    onChange={handleImportCss}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    className="rounded-full"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <Upload data-icon="inline-start" />
+                    <span>导入</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    className="rounded-full"
+                    disabled={!customCss}
+                    onClick={() => onCustomCssChange('')}
+                  >
+                    <RotateCcw data-icon="inline-start" />
+                    <span>清空</span>
+                  </Button>
+                </div>
               </div>
-              <div className="theme-grid">{sansThemes.map(renderThemeCard)}</div>
+              <Textarea
+                className="min-h-32 resize-y rounded-xl font-mono text-[11.5px] leading-relaxed"
+                value={customCss}
+                onChange={(e) => onCustomCssChange(e.target.value)}
+                placeholder={`.pdf-document {\n  --accent-primary: #1d4ed8;\n}`}
+                spellCheck={false}
+              />
             </section>
-          )}
-
-          {serifThemes.length > 0 && (
-            <section className="theme-group" aria-label="有衬线风格">
-              <div className="theme-group-header">
-                <span className="theme-group-title">有衬线</span>
-                <span className="theme-group-count">{serifThemes.length}</span>
-              </div>
-              <div className="theme-grid">{serifThemes.map(renderThemeCard)}</div>
-            </section>
-          )}
-
-          <div className="custom-css-box">
-            <div className="setting-label-row">
-              <span>自定义 CSS</span>
-              <div className="toolbar-group">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept=".css,text/css"
-                  hidden
-                  onChange={handleImportCss}
-                />
-                <button type="button" className="ui-btn ui-btn-outlined" style={{ height: 24, fontSize: 11.5 }} onClick={() => fileRef.current?.click()}>
-                  <Upload size={11} />
-                  <span>导入</span>
-                </button>
-                <button
-                  type="button"
-                  className="ui-btn ui-btn-ghost"
-                  style={{ height: 24, fontSize: 11.5 }}
-                  disabled={!customCss}
-                  onClick={() => onCustomCssChange('')}
-                >
-                  <RotateCcw size={11} />
-                  <span>清空</span>
-                </button>
-              </div>
-            </div>
-            <textarea
-              className="custom-css-textarea"
-              value={customCss}
-              onChange={(e) => onCustomCssChange(e.target.value)}
-              placeholder={`.pdf-document {\n  --accent-primary: #1d4ed8;\n}`}
-              spellCheck={false}
-            />
           </div>
-        </div>
-      </aside>
-    </div>
+        </ScrollArea>
+      </SheetContent>
+    </Sheet>
   );
 };

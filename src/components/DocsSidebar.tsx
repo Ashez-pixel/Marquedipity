@@ -1,5 +1,9 @@
 import React from 'react';
 import { FilePlus2, Trash2, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 export interface SavedDoc {
   id: string;
@@ -51,67 +55,95 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
   if (!open) return null;
 
   return (
-    <aside className="docs-sidebar" aria-label="本地文稿">
-      <div className="sidebar-header">
-        <span className="sidebar-title">文稿</span>
-        <button type="button" className="ui-btn ui-btn-ghost sidebar-icon-btn" onClick={onClose} aria-label="收起文稿栏">
-          <X size={14} />
-        </button>
+    <aside className="docs-sidebar studio-sidebar-surface" aria-label="本地文稿">
+      <div className="flex h-[38px] shrink-0 items-center justify-between px-3 pr-2">
+        <span className="text-xs font-semibold text-foreground">文稿</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          className="rounded-full"
+          onClick={onClose}
+          aria-label="收起文稿栏"
+        >
+          <X />
+        </Button>
       </div>
 
-      <div className="sidebar-actions">
-        <button type="button" className="ui-btn ui-btn-primary sidebar-act-primary" onClick={onCreate}>
-          <FilePlus2 size={13} />
+      <Separator />
+
+      <div className="flex shrink-0 items-center gap-1.5 p-2.5">
+        <Button
+          type="button"
+          size="sm"
+          className="flex-1 rounded-full text-xs"
+          onClick={onCreate}
+        >
+          <FilePlus2 data-icon="inline-start" />
           <span>新建</span>
-        </button>
-        <button type="button" className="ui-btn ui-btn-ghost sidebar-act-ghost" onClick={onLoadSample}>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="rounded-full px-2.5 text-xs"
+          onClick={onLoadSample}
+        >
           示例
-        </button>
+        </Button>
       </div>
 
-      <div className="docs-list">
-        {docs.map((doc) => {
-          const isActive = doc.id === activeId;
-          const displayTitle = deriveTitle(doc);
-          const charCount = doc.content.replace(/\s+/g, '').length;
-          return (
-            <div
-              key={doc.id}
-              className={`doc-item${isActive ? ' is-active' : ''}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => onSelect(doc.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelect(doc.id);
-                }
-              }}
-            >
-              <div className="doc-item-main">
-                <div className="doc-item-title">{displayTitle}</div>
-                <div className="doc-item-meta">
-                  <span>{formatRelativeTime(doc.updatedAt)}</span>
-                  <span>{charCount} 字</span>
+      <Separator />
+
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="flex flex-col gap-1 p-2">
+          {docs.map((doc) => {
+            const isActive = doc.id === activeId;
+            const displayTitle = deriveTitle(doc);
+            const charCount = doc.content.replace(/\s+/g, '').length;
+            return (
+              <div
+                key={doc.id}
+                className={cn('doc-item', isActive && 'is-active')}
+                role="button"
+                tabIndex={0}
+                onClick={() => onSelect(doc.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelect(doc.id);
+                  }
+                }}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[12.5px] font-medium text-foreground">
+                    {displayTitle}
+                  </div>
+                  <div className="mt-0.5 flex items-center gap-2 text-[10.5px] text-muted-foreground">
+                    <span>{formatRelativeTime(doc.updatedAt)}</span>
+                    <span>{charCount} 字</span>
+                  </div>
                 </div>
+                {docs.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="doc-delete-btn rounded-full text-muted-foreground hover:text-destructive"
+                    aria-label="删除文稿"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDelete(doc.id);
+                    }}
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
               </div>
-              {docs.length > 1 && (
-                <button
-                  type="button"
-                  className="doc-delete-btn"
-                  aria-label="删除文稿"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(doc.id);
-                  }}
-                >
-                  <Trash2 size={12} />
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      </ScrollArea>
     </aside>
   );
 };

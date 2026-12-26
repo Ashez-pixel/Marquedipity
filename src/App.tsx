@@ -4,6 +4,9 @@ import { DocsSidebar, type SavedDoc } from './components/DocsSidebar';
 import { EditorPane } from './components/EditorPane';
 import { PreviewPane, type WorkspaceView } from './components/PreviewPane';
 import { ThemeDrawer } from './components/ThemeDrawer';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { BUILTIN_THEMES, getThemeById } from './themes';
 import { DEFAULT_PAGE_SETTINGS, type LayoutMode, type PageSettings, type PdfTheme } from './themes/types';
 import { renderMarkdownToHtml } from './engine/markdown';
@@ -121,6 +124,16 @@ export const App: React.FC = () => {
 
   const resolvedTitle = manualTitle.trim() || detectedTitle || 'Marquedipity 文档';
 
+  // Sync platform token (ready for future macOS Liquid Glass vibrancy) and .dark class for portaled overlays
+  useEffect(() => {
+    const isMac = window.marquedipityDesktop?.platform === 'darwin';
+    document.documentElement.dataset.platform = isMac ? 'macos' : 'windows';
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', studioTheme === 'dark');
+  }, [studioTheme]);
+
   useEffect(() => {
     if (activeDoc && activeDoc.id !== activeDocId) {
       setActiveDocId(activeDoc.id);
@@ -174,14 +187,13 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Resizable vertical splitter drag handling
   useEffect(() => {
     if (!draggingSplit) return;
     const onMove = (e: MouseEvent) => {
       const ws = workspaceRef.current;
       if (!ws) return;
       const rect = ws.getBoundingClientRect();
-      const sidebarOffset = sidebarOpen ? 236 : 0;
+      const sidebarOffset = sidebarOpen ? 232 : 0;
       const availableWidth = rect.width - sidebarOffset;
       if (availableWidth <= 0) return;
       const pct = ((e.clientX - rect.left - sidebarOffset) / availableWidth) * 100;
@@ -289,7 +301,7 @@ export const App: React.FC = () => {
       setExporting(true);
       try {
         if (target === 'png') {
-          setExportLabel('正在生成高清长图…');
+          setExportLabel('正在生成长图…');
           const res = await exportPng({
             html: articleHtml,
             theme: activeTheme,
@@ -303,7 +315,7 @@ export const App: React.FC = () => {
             : undefined;
           showToast(`已导出 ${res.fileName}`, openAction ? '打开位置' : undefined, openAction);
         } else if (target === 'both') {
-          setExportLabel('正在生成双端 PDF…');
+          setExportLabel('正在生成双版…');
           const res = await exportBothPdfs({
             html: articleHtml,
             theme: activeTheme,
@@ -320,7 +332,7 @@ export const App: React.FC = () => {
         } else {
           setExportLabel(
             target === 'mobile-long'
-              ? '正在生成手机长页…'
+              ? '正在生成长页…'
               : target === 'mobile-paged'
                 ? '正在生成手机版…'
                 : '正在生成 PDF…',
@@ -363,105 +375,109 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="studio-shell" data-studio-theme={studioTheme}>
-      <TopBar
-        title={resolvedTitle}
-        onTitleChange={(next) => updateActiveDoc({ title: next })}
-        activeTheme={activeTheme}
-        pageSettings={pageSettings}
-        onUpdateSettings={handleUpdateSettings}
-        onResetTypography={handleResetTypography}
-        onOpenThemeDrawer={() => setDrawerOpen(true)}
-        sidebarOpen={sidebarOpen}
-        onToggleSidebar={() => setSidebarOpen((v) => !v)}
-        studioTheme={studioTheme}
-        onToggleStudioTheme={() => setStudioTheme((v) => (v === 'dark' ? 'light' : 'dark'))}
-        onPrint={handlePrint}
-        onExport={handleExport}
-        exporting={exporting}
-        exportLabel={exportLabel}
-      />
-
-      <main className="workspace" ref={workspaceRef}>
-        <DocsSidebar
-          open={sidebarOpen}
-          docs={docs}
-          activeId={activeDoc.id}
-          onSelect={setActiveDocId}
-          onCreate={handleCreateDoc}
-          onLoadSample={handleLoadSample}
-          onDelete={handleDeleteDoc}
-          onClose={() => setSidebarOpen(false)}
-        />
-        <EditorPane
-          value={markdown}
-          onChange={(next) => updateActiveDoc({ content: next })}
-          smartPaste={pageSettings.smartPaste}
-          onToggleSmartPaste={(enabled) => handleUpdateSettings({ smartPaste: enabled })}
-          syncScroll={syncScroll}
-          onToggleSyncScroll={setSyncScroll}
-          onEditorScrollRatio={handleEditorScrollRatio}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          hidden={viewMode === 'preview'}
-          fullWidth={viewMode === 'editor'}
-          widthPercent={splitWidth}
-          onNotify={(msg, actionLabel, onAction) => showToast(msg, actionLabel, onAction)}
-        />
-        {viewMode === 'split' && (
-          <div
-            className={`split-handle${draggingSplit ? ' is-dragging' : ''}`}
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="拖拽调整分栏宽度"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              setDraggingSplit(true);
-            }}
-            onDoubleClick={() => setSplitWidth(44)}
-          />
-        )}
-        <PreviewPane
+    <TooltipProvider delay={350}>
+      <div className="studio-shell" data-studio-theme={studioTheme}>
+        <TopBar
           title={resolvedTitle}
-          html={html}
-          theme={activeTheme}
-          customCss={customCss}
-          settings={pageSettings}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          hidden={viewMode === 'editor'}
-          articleRef={articleRef}
-          scrollContainerRef={previewScrollRef}
+          onTitleChange={(next) => updateActiveDoc({ title: next })}
+          activeTheme={activeTheme}
+          pageSettings={pageSettings}
+          onUpdateSettings={handleUpdateSettings}
+          onResetTypography={handleResetTypography}
+          onOpenThemeDrawer={() => setDrawerOpen(true)}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((v) => !v)}
+          studioTheme={studioTheme}
+          onToggleStudioTheme={() => setStudioTheme((v) => (v === 'dark' ? 'light' : 'dark'))}
+          onPrint={handlePrint}
+          onExport={handleExport}
+          exporting={exporting}
+          exportLabel={exportLabel}
         />
-      </main>
 
-      <ThemeDrawer
-        open={drawerOpen}
-        themes={BUILTIN_THEMES}
-        activeThemeId={activeTheme.id}
-        customCss={customCss}
-        onSelectTheme={handleSelectTheme}
-        onCustomCssChange={setCustomCss}
-        onClose={() => setDrawerOpen(false)}
-      />
-
-      {toast && (
-        <div className={`toast${toast.isError ? ' is-error' : ''}`} role="status">
-          <span>{toast.message}</span>
-          {toast.actionLabel && toast.onAction && (
-            <button
-              type="button"
-              className="toast-action"
-              onClick={() => {
-                toast.onAction?.();
-                setToast(null);
+        <main className="workspace" ref={workspaceRef}>
+          <DocsSidebar
+            open={sidebarOpen}
+            docs={docs}
+            activeId={activeDoc.id}
+            onSelect={setActiveDocId}
+            onCreate={handleCreateDoc}
+            onLoadSample={handleLoadSample}
+            onDelete={handleDeleteDoc}
+            onClose={() => setSidebarOpen(false)}
+          />
+          <EditorPane
+            value={markdown}
+            onChange={(next) => updateActiveDoc({ content: next })}
+            smartPaste={pageSettings.smartPaste}
+            onToggleSmartPaste={(enabled) => handleUpdateSettings({ smartPaste: enabled })}
+            syncScroll={syncScroll}
+            onToggleSyncScroll={setSyncScroll}
+            onEditorScrollRatio={handleEditorScrollRatio}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            hidden={viewMode === 'preview'}
+            fullWidth={viewMode === 'editor'}
+            widthPercent={splitWidth}
+            onNotify={(msg, actionLabel, onAction) => showToast(msg, actionLabel, onAction)}
+          />
+          {viewMode === 'split' && (
+            <div
+              className={cn('split-handle', draggingSplit && 'is-dragging')}
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="拖拽调整分栏宽度"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setDraggingSplit(true);
               }}
-            >
-              {toast.actionLabel}
-            </button>
+              onDoubleClick={() => setSplitWidth(44)}
+            />
           )}
-        </div>
-      )}
-    </div>
+          <PreviewPane
+            title={resolvedTitle}
+            html={html}
+            theme={activeTheme}
+            customCss={customCss}
+            settings={pageSettings}
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            hidden={viewMode === 'editor'}
+            articleRef={articleRef}
+            scrollContainerRef={previewScrollRef}
+          />
+        </main>
+
+        <ThemeDrawer
+          open={drawerOpen}
+          themes={BUILTIN_THEMES}
+          activeThemeId={activeTheme.id}
+          customCss={customCss}
+          onSelectTheme={handleSelectTheme}
+          onCustomCssChange={setCustomCss}
+          onClose={() => setDrawerOpen(false)}
+        />
+
+        {toast && (
+          <div className={cn('studio-toast', toast.isError && 'is-error')} role="status">
+            <span>{toast.message}</span>
+            {toast.actionLabel && toast.onAction && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                className="h-5 rounded-full px-2 text-[11px]"
+                onClick={() => {
+                  toast.onAction?.();
+                  setToast(null);
+                }}
+              >
+                {toast.actionLabel}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </TooltipProvider>
   );
 };

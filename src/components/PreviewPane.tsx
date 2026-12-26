@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Columns2, Eye, Minus, PenLine, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import { resolveTypeSystem } from '../themes';
 import { resolveDocumentColors } from '../themes/colorPresets';
 import type { FooterStyle, PageSettings, PdfTheme } from '../themes/types';
@@ -175,74 +180,101 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
   const scaledHeightReserve = scale < 1 ? `${Math.round(sheetHeight * scale)}px` : undefined;
 
   return (
-    <section className={`preview-pane${hidden ? ' is-hidden' : ''}`} aria-label="PDF 预览">
+    <section className={cn('preview-pane', hidden && 'is-hidden')} aria-label="PDF 预览">
       <style>{theme.css}</style>
       {customCss && <style>{customCss}</style>}
 
-      <div className="pane-toolbar">
+      <div className="pane-toolbar studio-chrome">
         <div className="toolbar-group">
-          <div className="segmented" role="group" aria-label="视图模式">
-            <button
-              type="button"
-              className={`seg-btn${viewMode === 'split' ? ' is-active' : ''}`}
-              onClick={() => onViewModeChange('split')}
-            >
-              <Columns2 size={12} />
+          <ToggleGroup
+            className="capsule-group studio-glass-pill"
+            spacing={0}
+            aria-label="视图模式"
+            value={[viewMode]}
+            onValueChange={(next) => {
+              const val = next[0] as WorkspaceView | undefined;
+              if (val) onViewModeChange(val);
+            }}
+          >
+            <ToggleGroupItem value="split">
+              <Columns2 data-icon="inline-start" />
               <span>分屏</span>
-            </button>
-            <button
-              type="button"
-              className={`seg-btn${viewMode === 'editor' ? ' is-active' : ''}`}
-              onClick={() => onViewModeChange('editor')}
-            >
-              <PenLine size={12} />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="editor">
+              <PenLine data-icon="inline-start" />
               <span>仅编辑</span>
-            </button>
-            <button
-              type="button"
-              className={`seg-btn${viewMode === 'preview' ? ' is-active' : ''}`}
-              onClick={() => onViewModeChange('preview')}
-            >
-              <Eye size={12} />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="preview">
+              <Eye data-icon="inline-start" />
               <span>仅预览</span>
-            </button>
-          </div>
-          <span className="format-badge">{formatLabel}</span>
+            </ToggleGroupItem>
+          </ToggleGroup>
+
+          <Badge variant="secondary" className="ml-1 hidden h-5 px-2 text-[10.5px] font-medium tabular-nums sm:inline-flex">
+            {formatLabel}
+          </Badge>
         </div>
 
         <div className="toolbar-group">
-          <div className="segmented" role="group" aria-label="预览缩放">
-            <button
-              type="button"
-              className="seg-btn seg-icon-btn"
-              aria-label="缩小预览"
-              onClick={() => {
-                const base = zoom === 'fit' ? scale : zoom;
-                setZoom(Math.max(0.5, Math.round((base - 0.1) * 10) / 10));
-              }}
-            >
-              <Minus size={12} />
-            </button>
-            <button
-              type="button"
-              className="seg-btn"
-              style={{ minWidth: 44, justifyContent: 'center' }}
-              title="点击切换适合宽度或 100%"
-              onClick={() => setZoom((z) => (z === 'fit' ? 1 : 'fit'))}
-            >
-              {zoom === 'fit' ? '适合' : `${Math.round(zoom * 100)}%`}
-            </button>
-            <button
-              type="button"
-              className="seg-btn seg-icon-btn"
-              aria-label="放大预览"
-              onClick={() => {
-                const base = zoom === 'fit' ? scale : zoom;
-                setZoom(Math.min(1.4, Math.round((base + 0.1) * 10) / 10));
-              }}
-            >
-              <Plus size={12} />
-            </button>
+          <div className="studio-glass-pill inline-flex items-center rounded-full p-0.5" role="group" aria-label="预览缩放">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="rounded-full"
+                    aria-label="缩小预览"
+                    onClick={() => {
+                      const base = zoom === 'fit' ? scale : zoom;
+                      setZoom(Math.max(0.5, Math.round((base - 0.1) * 10) / 10));
+                    }}
+                  />
+                }
+              >
+                <Minus />
+              </TooltipTrigger>
+              <TooltipContent side="bottom">缩小</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    className="min-w-[46px] rounded-full px-2 text-[11px] font-medium tabular-nums"
+                    onClick={() => setZoom((z) => (z === 'fit' ? 1 : 'fit'))}
+                  />
+                }
+              >
+                {zoom === 'fit' ? '适合' : `${Math.round(zoom * 100)}%`}
+              </TooltipTrigger>
+              <TooltipContent side="bottom">切换适合宽度 / 100%</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="rounded-full"
+                    aria-label="放大预览"
+                    onClick={() => {
+                      const base = zoom === 'fit' ? scale : zoom;
+                      setZoom(Math.min(1.4, Math.round((base + 0.1) * 10) / 10));
+                    }}
+                  />
+                }
+              >
+                <Plus />
+              </TooltipTrigger>
+              <TooltipContent side="bottom">放大</TooltipContent>
+            </Tooltip>
           </div>
         </div>
       </div>
@@ -264,7 +296,7 @@ export const PreviewPane: React.FC<PreviewPaneProps> = ({
           >
             <div
               ref={sheetRef}
-              className={`paper-sheet${isMobile ? ' is-mobile' : ''}`}
+              className={cn('paper-sheet', isMobile && 'is-mobile')}
               style={
                 {
                   '--paper-bg': resolvedPaperBg,
