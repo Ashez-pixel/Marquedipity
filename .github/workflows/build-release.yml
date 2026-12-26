@@ -34,7 +34,7 @@ jobs:
       - name: Build macOS DMG (arm64 + x64)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: npm run build:mac
+        run: npm run build:mac -- --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: Marquedipity-macOS-DMG
@@ -57,7 +57,7 @@ jobs:
           Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf" -OutFile "resources/fonts/GoogleSansFlex-VariableFont_ROND,opsz,slnt,wdth,wght.ttf"
           Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" -OutFile "resources/fonts/NotoSansSC-VariableFont_wght.ttf"
           Get-ChildItem resources/fonts
-      - run: npm run build:win
+      - run: npm run build:win -- --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: Marquedipity-Windows-EXE
